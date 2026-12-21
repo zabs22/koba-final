@@ -2857,11 +2857,9 @@
 }
 
 /* ==========================================================================
-   Experience page — the shorter telling around the day journey (.xp-feel,
-   .xp-bar, .xp-cater). Each fits one screen. Behaviour: experience.js
+   Experience page — the shorter telling around the day journey (.xp-bar, .xp-cater). Each fits one screen. Behaviour: experience.js
    ========================================================================== */
 
-.xp-feel,
 .xp-bar,
 .xp-cater {
     position: relative;
@@ -2871,139 +2869,8 @@
     padding-block: clamp(32px, 8vh, 96px);
     overflow: clip;
 }
-.xp-feel .display--l,
 .xp-bar .display--l,
 .xp-cater .display--l { font-size: min(var(--t-l), 9vh); }
-
-/* ---- How you feel: the sentence finishes itself three ways --------------- */
-
-.xp-feel { background: var(--white); }
-.xp-feel__grid { align-items: center; row-gap: clamp(16px, 3vh, 32px); }
-.xp-feel__copy { grid-column: 1 / span 6; grid-row: 1; display: grid; gap: clamp(14px, 2.6vh, 28px); justify-items: start; }
-.xp-feel__copy .display em { color: var(--g-600); }
-.xp-feel__say {
-    display: grid;
-    font-family: var(--f-display);
-    font-size: clamp(1.4rem, min(2.5vw, 5vh), 2.5rem);
-    font-weight: 300;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    color: var(--ink-soft);
-}
-.xp-feel__slot { display: grid; overflow: clip; padding-bottom: 0.12em; }
-.xp-feel__phrase {
-    grid-area: 1 / 1;
-    font-weight: 800;
-    color: var(--g-600);
-    opacity: 0;
-    transform: translateY(70%);
-    transition: opacity 0.5s var(--ease), transform 0.8s var(--ease-out);
-}
-.xp-feel__phrase.is-on { opacity: 1; transform: none; transition-delay: 0.12s; }
-.xp-feel__phrase.is-off { transform: translateY(-70%); }
-
-.xp-feel__picks { display: flex; flex-wrap: wrap; gap: 10px; }
-.xp-feel__pick {
-    position: relative;
-    overflow: hidden;
-    padding: 10px 20px;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    font-size: var(--t-small);
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    transition: background-color 0.4s var(--ease), color 0.4s var(--ease), border-color 0.4s var(--ease);
-}
-.xp-feel__pick:hover { border-color: var(--g-900); }
-.xp-feel__pick[aria-pressed="true"] { background: var(--g-900); border-color: var(--g-900); color: var(--cream); }
-/* While the sentence plays by itself, the chosen pill fills like a timer. */
-.xp-feel__pick::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
-    background: var(--sand);
-    transform: scaleX(0);
-    transform-origin: left;
-}
-.xp-feel.is-playing .xp-feel__pick[aria-pressed="true"]::after { animation: xp-feel-timer var(--xp-feel-dur, 5s) linear forwards; }
-@keyframes xp-feel-timer { to { transform: scaleX(1); } }
-
-.xp-feel__replies { display: grid; max-width: 36ch; }
-.xp-feel__reply {
-    grid-area: 1 / 1;
-    font-size: var(--t-lede);
-    color: var(--ink-soft);
-    opacity: 0;
-    transition: opacity 0.5s var(--ease);
-}
-.xp-feel__reply.is-on { opacity: 1; transition-delay: 0.25s; }
-
-/* The table from above (partials/xp-table): chairs slide in, things are set down one by one. */
-.xp-feel__scene {
-    grid-column: 8 / -1;
-    grid-row: 1 / span 2;
-    justify-self: center;
-    width: min(100%, 72svh, 580px);
-    aspect-ratio: 1;
-}
-.xp-table { width: 100%; height: 100%; overflow: visible; }
-.xp-table__chair,
-.xp-table__item,
-.xp-table__aroma,
-.xp-table__flame,
-.xp-table__glow { transform-box: fill-box; transform-origin: center; }
-.xp-table__spin { transform-box: view-box; transform-origin: 200px 200px; animation: xp-table-turn 30s var(--ease-in-out) infinite alternate; }
-@keyframes xp-table-turn { from { rotate: -6deg; } to { rotate: 6deg; } }
-
-.xp-table__top { fill: var(--sand-200); stroke: var(--sand); stroke-width: 1.5; filter: drop-shadow(0 24px 30px rgba(122, 78, 34, 0.22)); }
-.xp-table__ring { fill: none; stroke: var(--sand-300); stroke-width: 1; }
-.xp-table__chair { fill: var(--g-900); opacity: 0; transform: translateY(26px); transition: opacity 0.5s var(--ease), transform 0.8s var(--ease-out); }
-.xp-table__chairs.is-on .xp-table__chair { opacity: 1; transform: none; transition-delay: calc(0.15s + var(--i) * 0.07s); }
-
-.xp-table__item { opacity: 0; transform: scale(0.6); transition: opacity 0.45s var(--ease), transform 0.7s var(--ease-out); }
-.xp-table__set.is-on .xp-table__item { opacity: 1; transform: none; transition-delay: calc(0.35s + var(--i) * 0.09s); }
-
-.xp-table__saucer,
-.xp-table__plate { fill: var(--white); stroke: var(--line); stroke-width: 1; }
-.xp-table__china,
-.xp-table__cup { fill: var(--white); stroke: var(--line-strong); stroke-width: 1; }
-.xp-table__coffee { fill: var(--brown); }
-.xp-table__art { fill: var(--cream); }
-.xp-table__aroma { fill: none; stroke: var(--sand); stroke-width: 1.2; animation: xp-table-aroma 3.2s var(--ease-out) infinite; }
-@keyframes xp-table-aroma { from { transform: scale(1); opacity: 0.7; } to { transform: scale(2.3); opacity: 0; } }
-.xp-table__bun { fill: var(--sand); stroke: var(--brown); stroke-width: 0.8; }
-.xp-table__sugar { fill: var(--white); opacity: 0.85; }
-.xp-table__book { fill: var(--g-600); }
-.xp-table__spine { fill: var(--g-800); }
-.xp-table__title { fill: var(--sand); }
-.xp-table__croissant { fill: var(--sand); stroke: var(--brown); stroke-width: 1; }
-.xp-table__fold { fill: none; stroke: var(--brown); stroke-width: 1; stroke-linecap: round; }
-.xp-table__fork { fill: var(--line-strong); }
-.xp-table__cake { fill: #5b3417; }
-.xp-table__drip { fill: none; stroke: #7a4a26; stroke-width: 5; stroke-dasharray: 9 5; }
-.xp-table__candle { fill: var(--cream); stroke: var(--sand); stroke-width: 1; }
-.xp-table__flame { fill: #f6b443; animation: xp-table-flicker 1.4s ease-in-out calc(var(--k) * -0.27s) infinite alternate; }
-.xp-table__glow { animation: xp-table-flicker 1.8s ease-in-out calc(var(--k) * -0.4s) infinite alternate; }
-@keyframes xp-table-flicker { from { transform: scale(0.8); opacity: 0.75; } to { transform: scale(1.15); opacity: 1; } }
-
-.xp-feel__close {
-    grid-column: 1 / span 6;
-    grid-row: 2;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 0;
-    padding-top: clamp(14px, 2.4vh, 24px);
-    border-top: 1px solid var(--line);
-    font-size: var(--t-micro);
-    font-weight: 600;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--brown);
-}
-.xp-feel__close span + span::before { content: "·"; margin-inline: 14px; color: var(--sand); }
 
 /* ---- The third place: drinks poured into one round cup ------------------- */
 
@@ -3178,17 +3045,12 @@
 /* ---- Small screens & reduced motion ------------------------------------- */
 
 @media (max-width: 899px) {
-    .xp-feel,
     .xp-bar,
     .xp-cater { min-height: 0; padding-block: clamp(64px, 14vw, 96px); }
-    .xp-feel__copy,
-    .xp-feel__close,
     .xp-bar__copy,
     .xp-bar__cup,
     .xp-cater__copy,
     .xp-cater__cards { grid-column: 1 / -1; }
-    .xp-feel__scene { grid-column: 1 / -1; grid-row: 2; width: min(100%, 340px); }
-    .xp-feel__close { grid-row: 3; }
     .xp-bar__cup { width: min(100%, 420px); }
     .xp-cater__cards { height: auto; grid-auto-rows: auto; }
     .xp-place__card { height: auto; aspect-ratio: 4 / 5; }
@@ -3204,8 +3066,4 @@
     .xp-place__line { transition-duration: 0.01s; }
     .xp-cater__bg,
     .xp-cater__bg.is-on { transition-duration: 0.01s; transition-delay: 0s; }
-    .xp-table__spin,
-    .xp-table__aroma,
-    .xp-table__flame,
-    .xp-table__glow { animation: none; }
 }

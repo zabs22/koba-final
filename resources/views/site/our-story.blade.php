@@ -1,13 +1,15 @@
-<x-site.layout page="our-story" :title="__('koba.meta.pages.our-story')" :description="__('koba.story.lede')" image="craft-crumb">
+<x-site.layout page="our-story" :title="__('koba.meta.pages.our-story')" :description="__('koba.story.lede')" image="story-cookie-stack">
     @include('site.partials.page-hero', [
         'eyebrow' => __('koba.story.eyebrow'),
         'title' => __('koba.story.title'),
         'lede' => __('koba.story.lede'),
-        'slides' => [['croissant', '50% 55%'], ['craft-almond', '50% 45%'], ['craft-crumb', '50% 50%'], ['opera-slice', '50% 60%']],
+        'slides' => [['story-cookie-stack', '50% 55%'], ['story-breads', '50% 50%'], ['story-chocolate-celebration', '50% 62%'], ['story-bonbons', '50% 50%']],
     ])
 
-    {{-- The pour: a cup filled as you scroll (resources/js/site/pour.js) --}}
+    {{-- The pour: a cup filled as you scroll (resources/js/site/pour.js).
+         Hidden for now, to be replaced later. To bring it back, take the line below out of this comment:
     @include('site.sections.pour')
+    --}}
 
     {{-- The story in three moments: panels that open on hover, focus or tap (resources/js/site/story.js) --}}
     @php($story = trans('koba.story'))

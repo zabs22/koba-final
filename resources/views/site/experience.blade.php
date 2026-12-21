@@ -10,49 +10,7 @@
 
     <div class="xp" data-xp>
 
-        {{-- 01 · How you feel — a sentence that finishes three ways, each with its own photograph --}}
-        <section class="xp-feel" aria-labelledby="xp-feel-title" data-xp-feel>
-            <div class="wrap grid xp-feel__grid">
-                <div class="xp-feel__copy">
-                    <p class="eyebrow" data-reveal>{{ $xp['feel_eyebrow'] }}</p>
-                    <x-site.heading id="xp-feel-title" :text="$xp['feel_title']" size="l" />
-
-                    <p class="xp-feel__say" data-reveal style="--d: 2" aria-live="polite">
-                        <span>{{ $xp['feel_lead'] }}</span>
-                        <span class="xp-feel__slot">
-                            @foreach ($xp['feel'] as $mood)
-                                <span class="xp-feel__phrase {{ $loop->first ? 'is-on' : '' }}" data-xp-feel-phrase @unless ($loop->first) aria-hidden="true" @endunless>{{ $mood['phrase'] }}</span>
-                            @endforeach
-                        </span>
-                    </p>
-
-                    <ul class="list-reset xp-feel__picks" data-reveal style="--d: 3">
-                        @foreach ($xp['feel'] as $mood)
-                            <li><button class="xp-feel__pick" type="button" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" data-xp-feel-pick>{{ $mood['pick'] }}</button></li>
-                        @endforeach
-                    </ul>
-
-                    <div class="xp-feel__replies" data-reveal style="--d: 4">
-                        @foreach ($xp['feel'] as $mood)
-                            <p class="xp-feel__reply {{ $loop->first ? 'is-on' : '' }}" data-xp-feel-reply>{{ $mood['reply'] }}</p>
-                        @endforeach
-                    </div>
-                </div>
-
-                {{-- The table, laid for whichever reason brought you in. --}}
-                <div class="xp-feel__scene" data-reveal style="--d: 2">
-                    @include('site.partials.xp-table')
-                </div>
-
-                <p class="xp-feel__close" aria-label="{{ implode(', ', $xp['feel_close']) }}">
-                    @foreach ($xp['feel_close'] as $word)
-                        <span data-reveal style="--d: {{ $loop->index + 4 }}">{{ $word }}</span>
-                    @endforeach
-                </p>
-            </div>
-        </section>
-
-        {{-- 02 · A day at KOBA — pinned horizontal journey, morning → evening --}}
+        {{-- 01 · A day at KOBA — pinned horizontal journey, morning → evening --}}
         <section class="xp-day" data-xp-day aria-label="{{ $xp['day_eyebrow'] }}" style="--acts: {{ count($xp['day']) }}">
             <div class="xp-day__sticky">
                 <div class="xp-day__sky" aria-hidden="true">
@@ -102,7 +60,7 @@
             </div>
         </section>
 
-        {{-- 03 · The third place — the drinks, poured into one round cup --}}
+        {{-- 02 · The third place — the drinks, poured into one round cup --}}
         <section class="xp-bar is-dark"aria-labelledby="xp-bar-title" data-xp-bar>
             <div class="wrap grid xp-bar__grid">
                 <div class="xp-bar__copy">
@@ -132,7 +90,7 @@
             </div>
         </section>
 
-        {{-- 04 · Catering — occasions as place cards that turn over --}}
+        {{-- 03 · Catering — occasions as place cards that turn over --}}
         <section class="xp-cater is-cream-2" aria-labelledby="xp-cater-title" data-xp-cater>
             {{-- Hovering a card opens its photograph out to fill the section behind the words. --}}
             <div class="xp-cater__stage" aria-hidden="true">

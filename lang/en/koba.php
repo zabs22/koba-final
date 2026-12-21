@@ -89,16 +89,43 @@ return [
         'eyebrow' => 'Our Story',
         'founded' => 'Est. 2020 · Addis Ababa',
         'statement' => 'The *essence* of fine [croissant] pastries, [cake-chocolate-fudge] cakes, and [drink-macchiato] coffee.',
-        'lede' => 'Today, KOBA is one of Addis Ababa’s leading patisseries, loved for artisan pastries, signature breakfasts, and savory dishes. Every visit is an invitation to experience the true essence of fine patisserie.',
+        // ==words== are swept with a highlighter as the paragraph comes into view.
+        'lede' => 'Today, KOBA is one of Addis Ababa’s leading patisseries, loved for ==artisan pastries==, ==signature breakfasts==, and ==savory dishes==. Every visit is an invitation to experience the true essence of fine patisserie.',
+        // Which picture in the line belongs to this hour of the day in Addis [from hour => image key];
+        // its word is underlined and it fills the seal. Before the first hour, the last one carries on.
+        'spotlight' => [5 => 'croissant', 11 => 'cake-chocolate-fudge', 16 => 'drink-macchiato'],
+        'spot_now' => 'Made for this hour',
+        'seal' => 'Baked fresh in Addis Ababa · Every day since 2020 · ',
         'facts_label' => 'KOBA at a glance',
         // count: the number counts up to it as the card comes into view.
+        // live: the small live picture under each fact (resources/views/site/sections/story-intro.blade.php).
         'facts' => [
-            ['value' => '2020', 'count' => 2020, 'from' => 2000, 'label' => 'Founded in Addis Ababa', 'body' => 'Founded with a passion for craftsmanship, quality, and excellence.', 'image' => 'craft-lamination'],
-            ['value' => '24h', 'count' => 24, 'from' => 0, 'suffix' => 'h', 'label' => 'A bakery that never sleeps', 'body' => 'Our bakery works around the clock, so every visit meets fresh creations.', 'image' => 'craft-dusting'],
-            ['value' => 'Local', 'label' => 'Ethiopian coffee from local farmers', 'body' => 'Carefully selected and ethically sourced, crafted into espresso and specialty brews.', 'image' => 'drink-tea-pour'],
-            ['value' => '4', 'count' => 4, 'from' => 0, 'label' => 'Cafés across Addis Ababa', 'body' => 'Kebena, Atlas, 4 Kilo, and Peacock, with Bisrate Gebriel coming soon.', 'image' => 'drink-iced-latte-terrace'],
+            ['value' => '2020', 'count' => 2020, 'from' => 2000, 'label' => 'Founded in Addis Ababa', 'body' => 'Founded with a passion for craftsmanship, quality, and excellence.', 'image' => 'craft-lamination', 'live' => 'years'],
+            ['value' => '24h', 'count' => 24, 'from' => 0, 'suffix' => 'h', 'label' => 'A bakery that never sleeps', 'body' => 'Our bakery works around the clock, so every visit meets fresh creations.', 'image' => 'craft-dusting', 'live' => 'clock'],
+            ['value' => 'Local', 'label' => 'Ethiopian coffee from local farmers', 'body' => 'Carefully selected and ethically sourced, crafted into espresso and specialty brews.', 'image' => 'drink-tea-pour', 'live' => 'journey'],
+            ['value' => '4', 'count' => 4, 'from' => 0, 'label' => 'Cafés across Addis Ababa', 'body' => 'Kebena, Atlas, 4 Kilo, and Peacock, with Bisrate Gebriel coming soon.', 'image' => 'drink-iced-latte-terrace', 'live' => 'cafes'],
         ],
         'cta' => 'Read Our Story',
+
+        // The live details, in Addis Ababa time.
+        'now' => 'Addis Ababa · :time',
+        // What the bakery is doing through the day: [from hour => line]; the latest one that has begun shows.
+        'moments' => [
+            0 => 'Dough resting for the morning',
+            4 => 'Laminating today’s croissants',
+            6 => 'First croissants out of the oven',
+            9 => 'Breakfast at every table',
+            12 => 'Lunch and savory dishes',
+            15 => 'Cakes finished for the afternoon',
+            19 => 'Evening espresso and dessert',
+            22 => 'Tomorrow’s dough begins',
+        ],
+        'years' => ':years years of mornings in Addis',
+        'moment' => 'Now · :moment',
+        'journey' => ['Farm', 'Roasted at Peacock', 'Your cup'],
+        'open' => ':open of :total open now',
+        'none_open' => 'All closed · first opens :time',
+        'nearest' => 'Find my nearest',
     ],
 
     'intro' => [
@@ -489,9 +516,9 @@ return [
         'moments_eyebrow' => 'Since 2020',
         'moments_title' => 'Three moments,|*one craft.*',
         'moments' => [
-            ['no' => '2020', 'label' => 'The beginning', 'title' => 'A passion, opened in Addis.', 'line' => 'Founded for craftsmanship, quality, and excellence.', 'image' => 'croissant', 'position' => '50% 55%'],
-            ['no' => 'Growing', 'label' => 'Across the city', 'title' => 'Breakfasts, pastries, coffee.', 'line' => 'A welcoming café, across multiple locations.', 'image' => 'drink-iced-latte-terrace', 'position' => '50% 46%'],
-            ['no' => 'Today', 'label' => 'Among the best', 'title' => 'Timeless craft, modern creativity.', 'line' => 'One of the best patisseries in Addis Ababa.', 'image' => 'opera-slice', 'position' => '50% 58%'],
+            ['no' => '2020', 'label' => 'The beginning', 'title' => 'A passion, opened in Addis.', 'line' => 'Founded for craftsmanship, quality, and excellence.', 'image' => 'story-cookie-jar', 'position' => '50% 45%'],
+            ['no' => 'Growing', 'label' => 'Across the city', 'title' => 'Breakfasts, pastries, coffee.', 'line' => 'A welcoming café, across multiple locations.', 'image' => 'story-breads', 'position' => '50% 50%'],
+            ['no' => 'Today', 'label' => 'Among the best', 'title' => 'Timeless craft, modern creativity.', 'line' => 'One of the best patisseries in Addis Ababa.', 'image' => 'story-bonbons', 'position' => '50% 50%'],
         ],
         // About us: what KOBA makes, and how (from "About us").
         'about_eyebrow' => 'About us',
@@ -500,17 +527,17 @@ return [
         'about_hours' => '24h',
         'about_hours_line' => 'Our bakery runs around the clock, so you meet fresh creations throughout the day.',
         'about_makes' => [
-            ['name' => 'Freshly baked pastries', 'line' => 'Baked daily, from croissants to tarts.', 'image' => 'almond-croissant'],
-            ['name' => 'Handcrafted cakes', 'line' => 'For the table, and for every celebration.', 'image' => 'cake-opera-caramel'],
-            ['name' => 'Specialty coffee', 'line' => 'Ethiopian coffee, crafted with care.', 'image' => 'drink-flat-white'],
-            ['name' => 'Breakfast & dishes', 'line' => 'Breakfast favorites and carefully prepared dishes.', 'image' => 'croissant'],
+            ['name' => 'Freshly baked pastries', 'line' => 'Baked daily, from croissants to tarts.', 'image' => 'story-pecan-tart'],
+            ['name' => 'Handcrafted cakes', 'line' => 'For the table, and for every celebration.', 'image' => 'story-chocolate-cake'],
+            ['name' => 'Specialty coffee', 'line' => 'Ethiopian coffee, crafted with care.', 'image' => 'story-cookie-stack'],
+            ['name' => 'Breakfast & dishes', 'line' => 'Breakfast favorites and carefully prepared dishes.', 'image' => 'story-breads'],
         ],
         // The collections (from "Signature Collection" and "Seasonal collection").
         'collections_eyebrow' => 'Our collections',
         'collections_title' => 'Made to be|*remembered.*',
         'collections' => [
-            ['name' => 'Signature Collection', 'body' => 'The creations our guests love most: our famous cheesecakes, rich chocolate cake, and artisan pastries prepared daily with time-honored techniques.', 'image' => 'cake-cheesecake', 'cta' => 'See the cakes', 'route' => 'cakes'],
-            ['name' => 'Seasonal Collection', 'body' => 'Elegant selections through the year, made to celebrate holidays and special occasions, so every milestone is made sweeter.', 'image' => 'cake-meringue', 'cta' => 'Order for an occasion', 'route' => 'order'],
+            ['name' => 'Signature Collection', 'body' => 'The creations our guests love most: our famous cheesecakes, rich chocolate cake, and artisan pastries prepared daily with time-honored techniques.', 'image' => 'story-chocolate-celebration', 'cta' => 'See the cakes', 'route' => 'cakes'],
+            ['name' => 'Seasonal Collection', 'body' => 'Elegant selections through the year, made to celebrate holidays and special occasions, so every milestone is made sweeter.', 'image' => 'story-cookie-jar', 'cta' => 'Order for an occasion', 'route' => 'order'],
         ],
         // What we value (from "Our Value" and "About us").
         'details_eyebrow' => 'What we value',
@@ -828,17 +855,6 @@ return [
         'eyebrow' => 'The Experience',
         'title' => 'More Than|*a Bakery.*',
         'lede' => 'Great flavors, warm hospitality, and beautiful moments, together.',
-
-        // Why you came today: the sentence finishes itself three ways.
-        'feel_eyebrow' => 'Come as you are',
-        'feel_title' => 'More than coffee.|*It’s how you feel.*',
-        'feel_lead' => 'Today I’m here for',
-        'feel' => [
-            ['pick' => 'Friends', 'phrase' => 'catching up with friends.', 'reply' => 'A long table, another round, nobody in a hurry.', 'image' => 'drink-layered-terrace'],
-            ['pick' => 'A quiet break', 'phrase' => 'a quiet break.', 'reply' => 'A corner seat, a warm cup, the city slowing down.', 'image' => 'drink-cappuccino'],
-            ['pick' => 'A celebration', 'phrase' => 'something worth celebrating.', 'reply' => 'Cake, candles, and the people who matter.', 'image' => 'cake-trio'],
-        ],
-        'feel_close' => ['Great flavors', 'Warm hospitality', 'Beautiful moments'],
 
         // Coffee & beverages: the third place.
         'bar_eyebrow' => 'The third place',

@@ -20,6 +20,15 @@ return [
         'hero-leaves' => [1515, 392, [960, 1515], ''],
         'hero-leaves-alpha' => [1515, 392, [960, 1515], ''],
 
+        // Our Story page photographs.
+        'story-chocolate-cake' => [394, 598, [394], 'Round chocolate cake on a gold board, on a café table'],
+        'story-chocolate-celebration' => [390, 563, [390], 'Chocolate cake with piped chocolate rosettes and a KOBA chocolate plaque'],
+        'story-bonbons' => [598, 601, [480, 598], 'Hand-painted chocolate bonbons on a white plate, one cut open to show the caramel and nut filling'],
+        'story-pecan-tart' => [390, 595, [390], 'Slice of pecan tart dusted with icing sugar on a dark board'],
+        'story-cookie-stack' => [898, 589, [480, 898], 'Red velvet, chocolate and butter cookies stacked in front of a KOBA bag'],
+        'story-cookie-jar' => [444, 593, [444], 'A KOBA jar of butter cookies on a wooden table'],
+        'story-breads' => [856, 586, [480, 856], 'Three freshly baked fougasse breads with rosemary, onion and olives in a wicker basket'],
+
         'croissant' => [3799, 5762, [800, 1400, 2200], 'A glossy, freshly baked KOBA croissant on a dark wooden board'],
         'almond-croissant' => [4160, 6240, [480, 960, 1600], 'Almond croissant dusted with icing sugar'],
         'bomboloni' => [3860, 5919, [480, 960, 1600], 'Sugar-dusted doughnut on a dark serving board'],

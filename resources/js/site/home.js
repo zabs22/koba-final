@@ -111,6 +111,69 @@ function initStory(section) {
     $$('[data-count]', section).forEach((el) => io.observe(el));
 }
 
+/* ---- Our Story, live: Addis time, the bakery's day, which cafés are open -- */
+
+/** Hour (decimal), weekday and HH:MM in Addis Ababa, whatever the visitor's timezone. */
+function addisNow() {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Africa/Addis_Ababa', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23',
+    }).formatToParts(new Date()).map((p) => [p.type, p.value]));
+    const hour = Number(parts.hour) + Number(parts.minute) / 60;
+    return {
+        hour,
+        weekend: parts.weekday === 'Sat' || parts.weekday === 'Sun',
+        tomorrowWeekend: parts.weekday === 'Fri' || parts.weekday === 'Sat',
+        time: `${parts.hour.padStart(2, '0')}:${parts.minute}`,
+    };
+}
+
+const twelveHour = (h) => `${((h + 11) % 12) + 1}:00 ${h >= 12 && h < 24 ? 'PM' : 'AM'}`;
+
+function initLiveStory(section) {
+    const live = JSON.parse(section.dataset.live || 'null');
+    if (!live) return;
+    const t = live.text;
+    const set = (selector, text) => $$(selector, section).forEach((el) => { el.textContent = text; });
+
+    const render = () => {
+        const now = addisNow();
+        const moment = Object.entries(live.moments).filter(([from]) => Number(from) <= Math.floor(now.hour)).pop()?.[1] ?? '';
+        const hours = (cafe, weekend) => cafe[weekend ? 'weekend' : 'weekday'];
+        const open = live.cafes.map((cafe) => now.hour >= hours(cafe, now.weekend)[0] && now.hour < hours(cafe, now.weekend)[1]);
+        const count = open.filter(Boolean).length;
+        // Before today's first opening it's this morning; otherwise tomorrow's.
+        const firstToday = Math.min(...live.cafes.map((c) => hours(c, now.weekend)[0]));
+        const next = now.hour < firstToday ? firstToday : Math.min(...live.cafes.map((c) => hours(c, now.tomorrowWeekend)[0]));
+
+        set('[data-live-now]', t.now.replace(':time', now.time));
+        set('[data-live-clock]', now.time);
+        set('[data-live-moment]', t.moment.replace(':moment', moment));
+        set('[data-live-open]', count
+            ? t.open.replace(':open', count).replace(':total', live.cafes.length)
+            : t.none_open.replace(':time', twelveHour(next)));
+        $$('[data-live-dial]', section).forEach((dial) => dial.style.setProperty('--day', (now.hour / 24).toFixed(4)));
+        $$('[data-live-cafe]', section).forEach((pin) => pin.classList.toggle('is-open', open[Number(pin.dataset.liveCafe)]));
+
+        // Sun by day, moon by night, each crossing the same arc.
+        const { rise, set: dusk } = live.sky;
+        const day = now.hour >= rise && now.hour < dusk;
+        const sun = day ? (now.hour - rise) / (dusk - rise) : ((now.hour - dusk + 24) % 24) / (24 - dusk + rise);
+        $$('[data-live-sky]', section).forEach((sky) => {
+            sky.classList.toggle('is-night', !day);
+            sky.style.setProperty('--sun', sun.toFixed(4));
+        });
+
+        // The picture for this hour (before the first one, the last carries on).
+        const spots = Object.entries(live.spotlight);
+        const spot = (spots.filter(([from]) => Number(from) <= Math.floor(now.hour)).pop() ?? spots[spots.length - 1])[1];
+        $$('[data-spot]', section).forEach((el) => el.classList.toggle('is-spot', el.dataset.spot === spot));
+        if (live.spotWords[spot]) set('[data-live-spot]', live.spotWords[spot]);
+    };
+
+    render();
+    setInterval(render, 30_000);
+}
+
 /* ---- Rituals: morning → afternoon → evening ------------------------------ */
 
 function initRituals(section) {
@@ -494,7 +557,10 @@ export function initHome() {
     const rituals = $('[data-rituals]', flow);
     if (rituals) initRituals(rituals);
     const story = $('[data-story]', flow);
-    if (story) initStory(story);
+    if (story) {
+        initStory(story);
+        initLiveStory(story);
+    }
     const pillars = $('[data-pillars]', flow);
     if (pillars) initPillars(pillars);
     const craft = $('[data-craft]', flow);

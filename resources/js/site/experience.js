@@ -400,57 +400,6 @@ function swap(layers, from, to) {
     });
 }
 
-/* ---- How you feel: the sentence finishes itself until someone chooses ---- */
-
-const FEEL_DUR = 5000;
-
-function initFeel(section) {
-    const picks = $$('[data-xp-feel-pick]', section);
-    const phrases = $$('[data-xp-feel-phrase]', section);
-    const replies = $$('[data-xp-feel-reply]', section);
-    const scenes = $$('[data-xp-feel-scene]', section);
-    const chairs = $$('[data-xp-feel-scene-chairs]', section);
-    let current = 0;
-    let timer = 0;
-    let chosen = reduceMotion;
-
-    section.style.setProperty('--xp-feel-dur', `${FEEL_DUR}ms`);
-
-    const show = (i) => {
-        if (i === current) return;
-        [phrases, replies, scenes, chairs].forEach((layers) => swap(layers, current, i));
-        phrases.forEach((phrase, k) => phrase.setAttribute('aria-hidden', String(k !== i)));
-        picks.forEach((pick, k) => pick.setAttribute('aria-pressed', String(k === i)));
-        current = i;
-    };
-
-    const play = () => {
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-            show((current + 1) % picks.length);
-            play();
-        }, FEEL_DUR);
-    };
-    const stop = () => {
-        clearTimeout(timer);
-        section.classList.remove('is-playing');
-    };
-
-    picks.forEach((pick, i) => pick.addEventListener('click', () => {
-        chosen = true;
-        stop();
-        show(i);
-    }));
-
-    if (chosen) return;
-    new IntersectionObserver(([entry]) => {
-        if (chosen) return;
-        section.classList.toggle('is-playing', entry.isIntersecting);
-        if (entry.isIntersecting) play();
-        else clearTimeout(timer);
-    }, { threshold: 0.4 }).observe(section);
-}
-
 /* ---- The third place: each drink pours into the cup ---------------------- */
 
 function initBar(section) {
@@ -522,9 +471,6 @@ function initCater(section) {
 export function initExperience() {
     const root = $('[data-xp]');
     if (!root) return;
-
-    const feel = $('[data-xp-feel]', root);
-    if (feel) initFeel(feel);
 
     const bar = $('[data-xp-bar]', root);
     if (bar) initBar(bar);
