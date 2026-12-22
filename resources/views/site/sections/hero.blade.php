@@ -72,7 +72,7 @@
         </div>
     </div>
 
-    <a class="hero__scroll" href="#intro">
+    <a class="hero__scroll" href="#taste">
         <span>{{ __('koba.ui.scroll') }}</span>
         <i aria-hidden="true"></i>
     </a>

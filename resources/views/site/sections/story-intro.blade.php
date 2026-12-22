@@ -89,7 +89,9 @@
                 </svg>
                 <span data-live-now>{{ str_replace(':time', $now->format('H:i'), $copy['now']) }}</span>
             </span>
-            <a class="link story-intro__cta" href="{{ route('our-story') }}">{{ $copy['cta'] }} <x-site.arrow /></a>
+            @unless (request()->routeIs('our-story'))
+                <a class="link story-intro__cta" href="{{ route('our-story') }}">{{ $copy['cta'] }} <x-site.arrow /></a>
+            @endunless
         </header>
 
         {{-- A slowly turning seal, holding the picture that belongs to this hour. --}}

@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "montserrat",
+        "createdAt": "2026-12-22T02:19:09.060Z",
+        "reason": "KOBA brand fallback for the licensed Nexa headline face; already used site-wide in site/base.css and dashboard.css"
+      }
+    ]
+  }
+}

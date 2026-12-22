@@ -29,6 +29,13 @@ final class Navigation
                     ['label' => 'Products', 'route' => 'admin.products', 'icon' => 'croissant', 'keywords' => 'items menu'],
                     ['label' => 'Categories', 'route' => 'admin.categories', 'icon' => 'tags'],
                 ]],
+                ['label' => 'QR menu', 'items' => [
+                    ['label' => 'Menu items', 'route' => 'admin.digital-menu.items.index', 'icon' => 'utensils', 'keywords' => 'digital menu dishes food prices'],
+                    ['label' => 'Menu categories', 'route' => 'admin.digital-menu.categories.index', 'icon' => 'layout-grid', 'keywords' => 'digital menu sections order'],
+                    ['label' => 'Branch menus', 'route' => 'admin.digital-menu.branches.index', 'icon' => 'store', 'keywords' => 'digital menu branch location prices availability assign'],
+                    ['label' => 'Restaurant info', 'route' => 'admin.digital-menu.settings', 'icon' => 'sliders-horizontal', 'keywords' => 'digital menu logo banner currency address phone'],
+                    ['label' => 'QR code', 'route' => 'admin.digital-menu.qr', 'icon' => 'qr-code', 'keywords' => 'digital menu print download table'],
+                ]],
                 ['label' => 'Finance', 'items' => [
                     ['label' => 'Payments', 'route' => 'admin.payments', 'icon' => 'credit-card', 'keywords' => 'transactions telebirr chapa'],
                     ['label' => 'Platform revenue', 'route' => 'admin.revenue', 'icon' => 'trending-up', 'keywords' => 'commission payouts'],

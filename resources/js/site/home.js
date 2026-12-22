@@ -569,6 +569,15 @@ export function initHome() {
     if (ring) initRing(ring);
 }
 
+/** Our Story on its own, for pages outside the home flow (the Our Story page). */
+export function initStorySection() {
+    $$('[data-story]').forEach((section) => {
+        if (section.closest('[data-home]')) return;
+        initStory(section);
+        initLiveStory(section);
+    });
+}
+
 /** The values track on its own, for pages outside the home flow (Our Story). */
 export function initPillarsSection() {
     $$('[data-pillars]').forEach((section) => {

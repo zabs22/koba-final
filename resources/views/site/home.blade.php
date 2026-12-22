@@ -2,14 +2,12 @@
     @include('site.sections.hero')
     <div class="home-flow" data-home>
         {{-- @include('site.sections.intro') --}}
-        @include('site.sections.story-intro')
         @include('site.sections.menu-preview')
         {{-- @include('site.sections.creations') --}}
         {{-- @include('site.sections.craft') --}}
         {{-- Celebration cakes (heading + 3D cake ring): hidden for now. --}}
         {{-- @include('site.sections.cakes-feature') --}}
         @include('site.sections.experience')
-        @include('site.sections.manifesto')
         @include('site.sections.locations')
         @include('site.sections.voices')
 

@@ -1,7 +1,9 @@
 @props(['item', 'badge' => null])
 
 @php
-    $active = request()->routeIs($item['route']) || request()->routeIs($item['route'].'.*');
+    $active = request()->routeIs($item['route']) || request()->routeIs($item['route'].'.*')
+        // A resource's index link stays lit on its create / edit pages.
+        || (str_ends_with($item['route'], '.index') && request()->routeIs(substr($item['route'], 0, -6).'.*'));
     if ($item['route'] === 'branch.live-orders' && $badge === null) {
         $badge = count(array_filter(
             app(\App\Services\Demo\DemoDataService::class)->todayOrders(auth()->user()->branchKey()),

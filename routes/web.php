@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\HomeRedirectController;
+use App\Http\Controllers\Site\DigitalMenuController;
 use App\Http\Controllers\Site\EnquiryController;
 use App\Http\Controllers\Site\LocatorController;
 use App\Http\Controllers\Site\OrderConfirmationController;
@@ -21,6 +22,11 @@ Route::view('/order-a-cake', 'site.order')->name('order');
 Route::view('/experience', 'site.experience')->name('experience');
 Route::view('/locations', 'site.locations')->name('locations');
 Route::view('/contact', 'site.contact')->name('contact');
+
+// QR digital menu: the page the table QR code opens. Display only (no cart, no ordering).
+// Keep this URL permanent: printed codes point at it.
+Route::get('/qr-menu', [DigitalMenuController::class, 'index'])->name('qr-menu');
+Route::get('/qr-menu/branch/{branch}', [DigitalMenuController::class, 'show'])->where('branch', '[A-Za-z0-9_-]+')->name('qr-menu.branch');
 
 Route::post('/order-a-cake', [EnquiryController::class, 'cakeOrder'])
     ->middleware('throttle:6,1')

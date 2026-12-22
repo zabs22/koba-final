@@ -6,6 +6,9 @@
         'slides' => [['story-cookie-stack', '50% 55%'], ['story-breads', '50% 50%'], ['story-chocolate-celebration', '50% 62%'], ['story-bonbons', '50% 50%']],
     ])
 
+    {{-- Our Story: the line that inks in as you read, and four live facts (moved here from the homepage) --}}
+    @include('site.sections.story-intro')
+
     {{-- The pour: a cup filled as you scroll (resources/js/site/pour.js).
          Hidden for now, to be replaced later. To bring it back, take the line below out of this comment:
     @include('site.sections.pour')
@@ -86,6 +89,9 @@
             </div>
         </div>
     </section>
+
+    {{-- The manifesto: a pinned, scroll-told sequence (moved here from the homepage) --}}
+    @include('site.sections.manifesto')
 
     {{-- The collections: signature and seasonal, side by side --}}
     <section class="collections section is-white" aria-labelledby="collections-title">

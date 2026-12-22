@@ -42,5 +42,29 @@ Route::get('/reports/export/{type}', [Admin\ReportController::class, 'export'])-
 Route::get('/settings', [Admin\SettingsController::class, 'edit'])->name('settings');
 Route::put('/settings', [Admin\SettingsController::class, 'update'])->name('settings.update');
 
+// QR digital menu (display only): categories, items, restaurant details and the table QR code.
+Route::prefix('digital-menu')->name('digital-menu.')->group(function () {
+    Route::redirect('/', 'digital-menu/items');
+
+    Route::resource('categories', Admin\DigitalMenu\CategoryController::class)->except('show');
+    Route::patch('/categories/{category}/toggle', [Admin\DigitalMenu\CategoryController::class, 'toggle'])->name('categories.toggle');
+    Route::patch('/categories/{category}/move', [Admin\DigitalMenu\CategoryController::class, 'move'])->name('categories.move');
+
+    Route::resource('items', Admin\DigitalMenu\ItemController::class)->except('show');
+    Route::patch('/items/{item}/toggle', [Admin\DigitalMenu\ItemController::class, 'toggle'])->name('items.toggle');
+
+    Route::get('/branches', [Admin\DigitalMenu\BranchMenuController::class, 'index'])->name('branches.index');
+    Route::get('/branches/{branch}', [Admin\DigitalMenu\BranchMenuController::class, 'edit'])->name('branches.edit');
+    Route::put('/branches/{branch}', [Admin\DigitalMenu\BranchMenuController::class, 'update'])->name('branches.update');
+    Route::post('/branches/{branch}/copy', [Admin\DigitalMenu\BranchMenuController::class, 'copy'])->name('branches.copy');
+
+    Route::get('/settings', [Admin\DigitalMenu\SettingsController::class, 'edit'])->name('settings');
+    Route::put('/settings', [Admin\DigitalMenu\SettingsController::class, 'update'])->name('settings.update');
+
+    Route::get('/qr-code', [Admin\DigitalMenu\QrCodeController::class, 'show'])->name('qr');
+    Route::get('/qr-code/download.svg', [Admin\DigitalMenu\QrCodeController::class, 'svg'])->name('qr.svg');
+    Route::get('/qr-code/print', [Admin\DigitalMenu\QrCodeController::class, 'print'])->name('qr.print');
+});
+
 Route::get('/profile', ProfileController::class)->name('profile');
 Route::get('/search', SearchController::class)->name('search');

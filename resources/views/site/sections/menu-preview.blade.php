@@ -3,7 +3,7 @@
         ->map(fn ($cake, $slug) => array_merge($cake, ['slug' => $slug, 'href' => route('cakes').'#cake-'.$slug]));
 @endphp
 
-<section class="menu-preview section is-cream-2" aria-labelledby="menu-preview-title" data-chapter="{{ __('koba.chapters.menu') }}">
+<section id="taste" class="menu-preview section is-cream-2" aria-labelledby="menu-preview-title" data-chapter="{{ __('koba.chapters.menu') }}">
     <x-site.leaf class="menu-preview__leaf" data-parallax="0.08" />
     <div class="wrap">
         <header class="menu-preview__head">
