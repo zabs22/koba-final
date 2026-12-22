@@ -95,7 +95,7 @@ class DigitalMenuTest extends DashboardTestCase
 
         $this->get(route('qr-menu.branch', 'kebena'))
             ->assertOk()
-            ->assertSee('Kebena, Addis Ababa')
+            ->assertSee('Sanford, Addis Ababa')
             ->assertSee('Change location')
             ->assertSeeInOrder(['Breakfast', 'Hot Drinks'])
             ->assertSee('Macchiato')
@@ -500,6 +500,34 @@ class DigitalMenuTest extends DashboardTestCase
         $this->assertSame([$item->category_id], MenuCategoryBranch::where('branch_key', 'atlas')->pluck('category_id')->all());
 
         $this->actingAs($admin)->post(route('admin.digital-menu.branches.copy', 'atlas'), ['from' => 'atlas'])->assertSessionHasErrors('from');
+    }
+
+    public function test_picker_offers_the_nearest_location(): void
+    {
+        $this->get('/qr-menu')->assertOk()
+            ->assertSee('data-qm-nearby', false)
+            ->assertSee('data-url="'.route('locator.nearest').'"', false)
+            ->assertSee('name="csrf-token"', false)
+            ->assertSee('data-key="kebena"', false)
+            ->assertSee('data-lat="9.0377" data-lng="38.7739"', false);
+    }
+
+    public function test_site_ordering_buttons_open_the_qr_menu(): void
+    {
+        $qr = 'href="'.route('qr-menu').'"';
+
+        // Header "Order a Cake", the cart's checkout and the menu's product buttons.
+        $menu = $this->get('/menu')->assertOk()
+            ->assertSee('class="btn header__cta" '.$qr, false)
+            ->assertSee('class="btn btn--sand cart__checkout" '.$qr, false)
+            ->assertSee('View on our menu')
+            ->assertDontSee('data-cart-add', false)
+            ->assertDontSee('class="btn header__cta" href="'.route('order').'"', false);
+
+        // Sign in is hidden for now.
+        $menu->assertDontSee('class="header__account"', false)->assertDontSee('href="'.route('login').'"', false);
+
+        $this->get('/')->assertOk()->assertDontSee('data-cart-add', false)->assertSee('View on our menu');
     }
 
     public function test_item_and_category_forms_assign_branches(): void

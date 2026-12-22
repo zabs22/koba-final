@@ -71,6 +71,8 @@ final class MenuBranches
             'phone' => $b['phone'] ?? null,
             'maps' => $b['maps'] ?? null,
             'mood' => $b['mood'] ?? null,
+            // [lat, lng] for "nearest to you" on the picker (the same coordinates the café locator uses).
+            'coords' => $b['coords'] ?? null,
             'status' => $b['status'] ?? 'open',
             'image' => self::photo($b['image'] ?? null, 1),
             'photo' => self::photo($b['image'] ?? null, -1),

@@ -207,6 +207,121 @@ function initPlaces() {
     render();
 }
 
+/* ---------- Picker: the location nearest to the guest -------------------- */
+/*
+ * On arrival the browser asks for the guest's location (it remembers the
+ * answer). The café locator (/find-a-cafe/nearest, the same ranking as the
+ * Locations page) orders the branches by driving time; if it can't be reached,
+ * straight-line distance from the cards' coordinates does. The nearest branch
+ * moves to the front with a badge. The location is never stored.
+ */
+const kilometres = (m) => (m < 950 ? `${Math.max(10, Math.round(m / 10) * 10)} m` : `${(m / 1000).toFixed(1)} km`);
+const driveTime = (s) => `${Math.max(1, Math.round(s / 60))} min`;
+
+function straightLine(lat1, lng1, lat2, lng2) {
+    const rad = (d) => (d * Math.PI) / 180;
+    const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2;
+    return 2 * 6371000 * Math.asin(Math.sqrt(a));
+}
+
+function initNearby() {
+    const bar = $('[data-qm-nearby]');
+    if (!bar) return;
+
+    const list = $('.qm-places__list');
+    const places = $$('[data-qm-place]').filter((place) => place.dataset.lat);
+    const text = $('[data-qm-nearby-text]', bar);
+    const go = $('[data-qm-nearby-go]', bar);
+    const retry = $('[data-qm-nearby-retry]', bar);
+    // Geolocation only works over https:// (or on localhost).
+    if (!places.length || !window.isSecureContext || !('geolocation' in navigator)) return;
+
+    const show = (message, { state, link = null, canRetry = false }) => {
+        bar.hidden = false;
+        bar.dataset.state = state;
+        text.textContent = message;
+        go.hidden = !link;
+        if (link) go.href = link;
+        retry.hidden = !canRetry;
+    };
+
+    // Server ranking (roads and traffic) when it answers; straight lines otherwise.
+    const rank = async ({ latitude: lat, longitude: lng, accuracy }) => {
+        const token = $('meta[name="csrf-token"]')?.content ?? '';
+        // Don't keep the guest waiting on a slow routing service.
+        const slow = new AbortController();
+        const timer = setTimeout(() => slow.abort(), 6000);
+        try {
+            const response = await fetch(bar.dataset.url, {
+                method: 'POST',
+                signal: slow.signal,
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': token },
+                body: JSON.stringify({ lat, lng, accuracy: Math.round(accuracy) }),
+            });
+            if (!response.ok) throw new Error(String(response.status));
+            const data = await response.json();
+            const order = data.branches.map((b) => b.key);
+            const byKey = new Map(data.branches.map((b) => [b.key, b]));
+            const ranked = places.filter((p) => byKey.has(p.dataset.key))
+                .sort((a, b) => order.indexOf(a.dataset.key) - order.indexOf(b.dataset.key))
+                .map((place) => {
+                    const b = byKey.get(place.dataset.key);
+                    return { place, metres: b.road_m, seconds: data.in_area ? b.drive_s : null, estimated: b.estimated };
+                });
+            if (ranked.length) return { ranked, inArea: data.in_area };
+        } catch { /* offline, slow or busy: measure here instead */ } finally { clearTimeout(timer); }
+
+        const ranked = places.map((place) => ({ place, metres: straightLine(lat, lng, +place.dataset.lat, +place.dataset.lng), seconds: null, estimated: true }))
+            .sort((a, b) => a.metres - b.metres);
+        return { ranked, inArea: ranked[0].metres <= 60000 };
+    };
+
+    const apply = ({ ranked, inArea }) => {
+        ranked.forEach(({ place, metres }, i) => {
+            $('[data-qm-place-away-text]', place).textContent = `${kilometres(metres)} away`;
+            $('[data-qm-place-away]', place).hidden = !inArea;
+            $('[data-qm-place-nearest]', place).hidden = i !== 0 || !inArea;
+            place.classList.toggle('is-nearest', i === 0 && inArea);
+            if (inArea) list.append(place); // nearest first
+        });
+        if (inArea) $$('[data-qm-place]').filter((p) => !p.dataset.lat).forEach((p) => list.append(p));
+
+        const best = ranked[0];
+        const name = `KOBA ${best.place.dataset.short}`;
+        if (!inArea) {
+            show(`You seem to be far from our cafés: the nearest is ${name}, ${kilometres(best.metres)} away. Choose your location below.`, { state: 'far', canRetry: true });
+            return;
+        }
+        const how = best.seconds && !best.estimated ? `about ${driveTime(best.seconds)} by car (${kilometres(best.metres)})` : `about ${kilometres(best.metres)} away`;
+        show(`Nearest to you: ${name}, ${how}.`, { state: 'found', link: $('a', best.place).href });
+    };
+
+    const locate = () => {
+        show('Finding the location nearest to you…', { state: 'locating' });
+        navigator.geolocation.getCurrentPosition(
+            async (position) => apply(await rank(position.coords)),
+            (error) => show(error.code === 1
+                ? 'Location is off for this page. Allow it in your browser to see the nearest location, or choose one below.'
+                : 'We couldn’t find where you are. Try again, or choose your location below.', { state: 'error', canRetry: true }),
+            { enableHighAccuracy: true, timeout: 12000, maximumAge: 5 * 60 * 1000 },
+        );
+    };
+
+    retry.addEventListener('click', locate);
+
+    // Ask straight away, unless the guest already said no (then just offer the button).
+    if (navigator.permissions?.query) {
+        navigator.permissions.query({ name: 'geolocation' })
+            .then((status) => (status.state === 'denied'
+                ? show('Turn on location in your browser to see the nearest location, or choose one below.', { state: 'error', canRetry: true })
+                : locate()))
+            .catch(locate);
+    } else {
+        locate();
+    }
+}
+
 /* ---------- Item dialog -------------------------------------------------- */
 function initDialog() {
     const dialog = $('[data-qm-dialog]');
@@ -266,5 +381,6 @@ initImages();
 initStickyBar();
 initFilters();
 initPlaces();
+initNearby();
 initReveal();
 initDialog();

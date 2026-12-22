@@ -315,7 +315,7 @@ return [
                 'image' => 'drink-tea-pour',
                 'link' => 'https://share.google/nsOsygocgqXlWh0NE',
                 'maps' => 'KOBA Patisserie & Bakery Kebena Addis Ababa',
-                'area' => 'Kebena, Addis Ababa',
+                'area' => 'Sanford, Addis Ababa',
                 'pin' => [440, 205],
                 'coords' => [9.0377, 38.7739],
                 'open' => ['weekday' => [7, 21], 'weekend' => [6, 23]],
@@ -762,6 +762,8 @@ return [
 
     'cart' => [
         'add' => 'Add to cart',
+        // The website no longer takes orders: these buttons open the QR menu instead.
+        'view_menu' => 'View on our menu',
         'added' => 'Added',
         'mesob_added' => 'Added to your mesob',
         'box_added' => 'Added to your cake box',

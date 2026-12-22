@@ -245,6 +245,26 @@ svg { flex: none; }
     .js .qm-place.is-in { opacity: 1; transform: none; }
 }
 
+/* Nearest to you (filled in by initNearby) */
+.qm-nearby { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: clamp(16px, 3vw, 24px); padding: 12px 14px 12px 12px; border: 1px solid rgba(6, 46, 34, 0.12); border-radius: 16px; background: var(--white); box-shadow: 0 1px 2px rgba(3, 35, 26, 0.04); }
+.qm-nearby[hidden] { display: none; }
+.qm-nearby__icon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--cream-2); color: var(--g-600); }
+.qm-nearby__icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.qm-nearby[data-state="locating"] .qm-nearby__icon svg { animation: qm-pulse 1.4s var(--ease) infinite; }
+.qm-nearby__text { flex: 1 1 220px; margin: 0; font-size: 0.9375rem; color: var(--ink-soft); }
+.qm-nearby[data-state="found"] .qm-nearby__text { color: var(--ink); font-weight: 600; }
+.qm-nearby__go, .qm-nearby__retry { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border: 0; border-radius: 999px; font: 600 0.875rem/1 var(--f-body); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.qm-nearby__go { background: var(--g-900); color: var(--cream); }
+.qm-nearby__go svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.qm-nearby__retry { background: var(--cream-2); color: var(--g-900); }
+.qm-nearby__go[hidden], .qm-nearby__retry[hidden] { display: none; }
+@keyframes qm-pulse { 50% { opacity: 0.35; transform: scale(0.85); } }
+@media (prefers-reduced-motion: reduce) { .qm-nearby[data-state="locating"] .qm-nearby__icon svg { animation: none; } }
+
+.qm-place__nearest { position: absolute; right: 12px; top: 12px; padding: 6px 11px; border-radius: 999px; background: var(--sand); color: var(--g-950); font: 700 0.6875rem/1 var(--f-display); letter-spacing: 0.12em; text-transform: uppercase; }
+.qm-place__nearest[hidden] { display: none; }
+.qm-place.is-nearest .qm-place__link { border-color: var(--sand); box-shadow: 0 0 0 1px var(--sand), var(--shadow); }
+
 .qm-notice { display: flex; gap: 12px; margin-bottom: 24px; padding: 14px 16px; border: 1px solid rgba(164, 69, 44, 0.25); border-radius: 14px; background: #fbeee6; color: #7c3420; font-size: 0.9375rem; }
 .qm-notice svg { width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 

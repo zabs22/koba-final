@@ -19,15 +19,18 @@
             </ul>
         </nav>
 
-        {{-- Account: sign in (Jetstream) or straight to the signed-in user's dashboard. --}}
+        {{-- Account: sign in (Jetstream) or straight to the signed-in user's dashboard.
+             Hidden while guests order in person from the QR menu; /login still works for staff.
         <a class="header__account" href="{{ auth()->check() ? route('dashboard') : route('login') }}">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.6 4.2-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/>
             </svg>
             <span class="header__account-label">{{ auth()->check() ? __('koba.ui.account') : __('koba.ui.sign_in') }}</span>
         </a>
+        --}}
 
-        <a class="btn header__cta" href="{{ route('order') }}" @if ($current('order')) aria-current="page" @endif>
+        {{-- Ordering happens at the café now: this opens the QR menu (choose a location). --}}
+        <a class="btn header__cta" href="{{ route('qr-menu') }}">
             {{ __('koba.ui.order_cake') }}
         </a>
 
@@ -44,7 +47,8 @@
     <ul class="overlay-menu__list list-reset">
         @foreach ([...$navItems, 'order'] as $i => $item)
             <li class="overlay-menu__item" style="--i: {{ $i }}">
-                <a class="overlay-menu__link" href="{{ route($item) }}" @if ($current($item)) aria-current="page" @endif>
+                {{-- "Order a Cake" opens the QR menu, like the header button. --}}
+                <a class="overlay-menu__link" href="{{ $item === 'order' ? route('qr-menu') : route($item) }}" @if ($item !== 'order' && $current($item)) aria-current="page" @endif>
                     <span class="index">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
                     {{ $item === 'order' ? __('koba.ui.order_cake') : __("koba.nav.$item") }}
                 </a>
@@ -52,7 +56,9 @@
         @endforeach
     </ul>
     <div class="overlay-menu__foot">
+        {{-- Sign in, hidden for now (see the header above).
         <a class="u-link" href="{{ auth()->check() ? route('dashboard') : route('login') }}">{{ auth()->check() ? __('koba.ui.account') : __('koba.ui.sign_in') }}</a>
+        --}}
         <a class="u-link" href="mailto:{{ config('koba.email') }}">{{ config('koba.email') }}</a>
         <span>{{ collect(trans('koba.locations.branches'))->pluck('short')->implode(' · ') }}</span>
     </div>
@@ -79,7 +85,7 @@
 
         <footer class="cart__foot" data-cart-foot>
             <p class="cart__note">{{ __('koba.cart.note') }}</p>
-            <a class="btn btn--sand cart__checkout" href="{{ route('order') }}" data-cart-checkout>{{ __('koba.cart.checkout') }} <x-site.arrow /></a>
+            <a class="btn btn--sand cart__checkout" href="{{ route('qr-menu') }}" data-cart-checkout>{{ __('koba.cart.checkout') }} <x-site.arrow /></a>
         </footer>
     </aside>
 </div>

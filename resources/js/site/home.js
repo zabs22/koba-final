@@ -437,7 +437,8 @@ function initRing(ring) {
         faces.forEach((face, i) => face.classList.toggle('is-front', i === best));
         captions.forEach((caption, i) => {
             caption.classList.toggle('is-active', i === index);
-            $('[data-cart-add]', caption).tabIndex = i === index ? 0 : -1;
+            const cta = $('[data-ring-cta]', caption);
+            if (cta) cta.tabIndex = i === index ? 0 : -1;
         });
     };
 

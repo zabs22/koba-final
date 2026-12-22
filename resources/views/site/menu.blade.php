@@ -74,7 +74,7 @@
     <section class="band is-sand" aria-label="{{ __('koba.menu_page.cake_cta_title') }}">
         <div class="wrap band__inner">
             <p class="display display--m" data-reveal>{{ __('koba.menu_page.cake_cta_title') }}</p>
-            <a class="btn" href="{{ route('order') }}" data-reveal>{{ __('koba.menu_page.cake_cta') }} <x-site.arrow /></a>
+            <a class="btn" href="{{ route('qr-menu') }}" data-reveal>{{ __('koba.menu_page.cake_cta') }} <x-site.arrow /></a>
         </div>
     </section>
 </x-site.layout>

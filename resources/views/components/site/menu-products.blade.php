@@ -1,9 +1,5 @@
 @props(['products', 'idPrefix' => 'dish-', 'reveal' => false, 'category' => null])
 
-@php
-    $cakeSlugs = array_keys(trans('koba.cakes'));
-@endphp
-
 <ul class="list-reset menu-products">
     @foreach ($products as $product)
         @php
@@ -12,7 +8,6 @@
             $note = is_array($note) ? $note : [];
             $title = $product['name'];
             $line = $note['line'] ?? $product['line'] ?? null;
-            $image = !empty($product['image']) ? asset('images/koba/'.$product['image'].'-'.config('koba.images.'.$product['image'])[2][0].'.webp') : '';
         @endphp
         <li class="menu-product" id="{{ $idPrefix }}{{ $product['slug'] }}" data-menu-item data-name="{{ $title }} {{ $product['name'] }}"
             @if ($reveal) data-reveal style="--d: {{ $loop->index % 3 }}" @endif>
@@ -47,17 +42,16 @@
             @endif
             @if ($line) <p class="menu-product__description">{{ $line }}</p> @endif
             @if (($product['vegan'] ?? false) === true) <span class="menu-product__vegan">Vegan</span> @endif
-            <button class="menu-product__add btn btn--ghost" type="button" data-cart-add data-label-added="{{ __('koba.cart.added') }}"
-                    data-slug="{{ $product['slug'] }}" data-name="{{ $product['name'] }}" data-title="{{ $title }}" data-image="{{ $image }}"
-                    @if (in_array($product['slug'], $cakeSlugs, true)) data-cake @endif
-                    aria-label="{{ __('koba.cart.add') }}: {{ $title }}">
-                <span class="menu-product__add-label" data-cart-add-label>{{ __('koba.cart.add') }}</span>
+            {{-- Was "Add to cart": guests now order at the café, so this opens the QR menu. --}}
+            <a class="menu-product__add btn btn--ghost" href="{{ route('qr-menu') }}"
+               aria-label="{{ __('koba.cart.view_menu') }}: {{ $title }}">
+                <span class="menu-product__add-label">{{ __('koba.cart.view_menu') }}</span>
                 {{-- A little cake box whose lid tips open --}}
                 <svg class="menu-product__box" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
                     <path class="menu-product__box-lid" d="M3 7.5h18v3H3Zm9 0v3m-2.5-3C8 5.5 9 4 12 7.5c3-3.5 4-2 2.5 0"/>
                     <path d="M4.5 10.5h15v10h-15ZM12 10.5v10"/>
                 </svg>
-            </button>
+            </a>
         </li>
     @endforeach
     {{-- Anything passed in (e.g. a link to the full menu) takes the next place in the grid. --}}

@@ -51,12 +51,11 @@
                         <span class="index">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }} / {{ str_pad($cakes->count(), 2, '0', STR_PAD_LEFT) }}</span>
                         <h3 class="display display--m">{{ $cake['name'] }}</h3>
                         <p>{{ $cake['line'] }}</p>
-                        <button class="link" type="button" data-cart-add data-cake data-label-added="{{ __('koba.cart.added') }}"
-                                data-slug="{{ $cake['slug'] }}" data-name="{{ $cake['name'] }}" data-title="{{ $cake['name'] }}"
-                                data-image="{{ asset('images/koba/'.$cake['image'].'-'.config('koba.images.'.$cake['image'])[2][0].'.webp') }}"
-                                aria-label="{{ __('koba.cart.add') }}: {{ $cake['name'] }}" @unless ($i === 0) tabindex="-1" @endunless>
-                            <span data-cart-add-label>{{ __('koba.cart.add') }}</span> <x-site.arrow />
-                        </button>
+                        {{-- Was "Add to cart": guests now order at the café, so this opens the QR menu. --}}
+                        <a class="link" href="{{ route('qr-menu') }}" data-ring-cta
+                           aria-label="{{ __('koba.cart.view_menu') }}: {{ $cake['name'] }}" @unless ($i === 0) tabindex="-1" @endunless>
+                            <span>{{ __('koba.cart.view_menu') }}</span> <x-site.arrow />
+                        </a>
                     </div>
                 @endforeach
             </div>
