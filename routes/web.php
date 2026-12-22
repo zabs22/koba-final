@@ -18,7 +18,9 @@ Route::view('/', 'site.home')->name('home');
 Route::view('/our-story', 'site.our-story')->name('our-story');
 Route::view('/menu', 'site.menu')->name('menu');
 Route::view('/cakes', 'site.cakes')->name('cakes');
-Route::view('/order-a-cake', 'site.order')->name('order');
+// The online cake order form is retired: guests order at the café from the QR menu.
+// Old links and bookmarks land on the QR menu. To bring the form back: Route::view('/order-a-cake', 'site.order')->name('order');
+Route::get('/order-a-cake', [DigitalMenuController::class, 'retiredOrderForm'])->name('order');
 Route::view('/experience', 'site.experience')->name('experience');
 Route::view('/locations', 'site.locations')->name('locations');
 Route::view('/contact', 'site.contact')->name('contact');

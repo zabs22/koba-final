@@ -40,7 +40,7 @@
                     </div>
                     <div>
                         <p class="contact__cake-title">{{ __('koba.contact.cake_hint') }}</p>
-                        <a class="link" href="{{ route('order') }}">{{ __('koba.contact.cake_hint_cta') }}
+                        <a class="link" href="{{ route('qr-menu') }}">{{ __('koba.contact.cake_hint_cta') }}
                             <x-site.arrow /></a>
                     </div>
                 </div>

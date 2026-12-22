@@ -14,7 +14,10 @@
     <header class="border-b border-line bg-canvas/85 backdrop-blur">
         <div class="mx-auto flex h-16 max-w-3xl items-center justify-between gap-4 px-4 sm:px-6">
             <a href="{{ route('home') }}" aria-label="KOBA home"><x-site.logo class="h-[30px] w-auto" /></a>
-            <a href="{{ $user ? route('dashboard') : route('login') }}" class="btn-ghost btn-sm"><x-dashboard.icon name="user-round" class="size-4" /> {{ $user ? 'My account' : 'Sign in' }}</a>
+            {{-- Sign in is hidden for guests while ordering happens at the café (QR menu). --}}
+            @if ($user)
+                <a href="{{ route('dashboard') }}" class="btn-ghost btn-sm"><x-dashboard.icon name="user-round" class="size-4" /> My account</a>
+            @endif
         </div>
     </header>
 

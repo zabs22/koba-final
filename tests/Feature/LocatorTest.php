@@ -121,8 +121,9 @@ class LocatorTest extends TestCase
 
     public function test_the_page_hands_the_cafe_back_to_the_form_that_asked(): void
     {
+        // The cake order form is retired: "order" now hands the café to the QR menu.
         $this->get(route('locator', ['for' => 'order']))->assertOk()
-            ->assertSee(route('order'), false)
+            ->assertSee(route('qr-menu'), false)
             ->assertSee(trans('koba.locator.use'))
             ->assertSee(trans('koba.locations.branches.peacock.short'));
 
@@ -133,10 +134,7 @@ class LocatorTest extends TestCase
 
     public function test_the_forms_preselect_the_cafe_from_the_locator(): void
     {
-        $this->get(route('order', ['branch' => 'atlas']))->assertOk()
-            ->assertSee('value="atlas" selected', false)
-            ->assertSee(route('locator', ['for' => 'order']), false);
         $this->get(route('contact', ['branch' => 'kebena']))->assertOk()->assertSee('value="kebena" selected', false);
-        $this->get(route('order', ['branch' => 'nowhere']))->assertOk()->assertDontSee('value="nowhere"', false);
+        $this->get(route('contact', ['branch' => 'nowhere']))->assertOk()->assertDontSee('value="nowhere" selected', false);
     }
 }

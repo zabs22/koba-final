@@ -427,7 +427,7 @@ return [
         'direction' => ':distance :compass',
         'estimated' => 'Estimated — live road times aren’t available right now.',
         'use' => 'Use this café',
-        'order_here' => 'Order a cake here',
+        'order_here' => 'See this café’s menu',
         'directions' => 'Directions',
         'call' => 'Call',
         'others' => 'Other cafés',
@@ -537,7 +537,7 @@ return [
         'collections_title' => 'Made to be|*remembered.*',
         'collections' => [
             ['name' => 'Signature Collection', 'body' => 'The creations our guests love most: our famous cheesecakes, rich chocolate cake, and artisan pastries prepared daily with time-honored techniques.', 'image' => 'story-chocolate-celebration', 'cta' => 'See the cakes', 'route' => 'cakes'],
-            ['name' => 'Seasonal Collection', 'body' => 'Elegant selections through the year, made to celebrate holidays and special occasions, so every milestone is made sweeter.', 'image' => 'story-cookie-jar', 'cta' => 'Order for an occasion', 'route' => 'order'],
+            ['name' => 'Seasonal Collection', 'body' => 'Elegant selections through the year, made to celebrate holidays and special occasions, so every milestone is made sweeter.', 'image' => 'story-cookie-jar', 'cta' => 'Order for an occasion', 'route' => 'qr-menu'],
         ],
         // What we value (from "Our Value" and "About us").
         'details_eyebrow' => 'What we value',

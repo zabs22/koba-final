@@ -29,7 +29,7 @@
 
         <div class="btn-row" data-reveal style="--d: 6">
             <a class="btn btn--sand" href="{{ route('menu') }}">{{ __('koba.hero.cta_menu') }} <x-site.arrow /></a>
-            <a class="btn btn--ghost" href="{{ route('order') }}">{{ __('koba.hero.cta_cake') }}</a>
+            <a class="btn btn--ghost" href="{{ route('qr-menu') }}">{{ __('koba.hero.cta_cake') }}</a>
         </div>
     </div>
 

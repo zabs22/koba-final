@@ -512,6 +512,16 @@ class DigitalMenuTest extends DashboardTestCase
             ->assertSee('data-lat="9.0377" data-lng="38.7739"', false);
     }
 
+    public function test_a_cafe_chosen_in_the_locator_opens_its_menu(): void
+    {
+        $this->get(route('qr-menu', ['branch' => 'atlas']))->assertRedirect(route('qr-menu.branch', 'atlas'));
+        $this->get(route('qr-menu', ['branch' => 'nowhere']))->assertOk()->assertSee('Where are you today?');
+
+        $this->get('/qr-menu')->assertOk()
+            ->assertDontSee('href="'.url('/order-a-cake'), false)
+            ->assertDontSee('href="'.route('login').'"', false);
+    }
+
     public function test_site_ordering_buttons_open_the_qr_menu(): void
     {
         $qr = 'href="'.route('qr-menu').'"';

@@ -9,7 +9,7 @@
         <div class="final-cta__body">
             <p class="lede" data-reveal>Good food tastes better together. Bring your people, or treat yourself.</p>
             <div class="final-cta__actions" data-reveal style="--d: 1">
-                <a class="btn btn--sand" href="{{ route('order') }}">{{ __('koba.cta.order') }} <x-site.arrow /></a>
+                <a class="btn btn--sand" href="{{ route('qr-menu') }}">{{ __('koba.cta.order') }} <x-site.arrow /></a>
                 <a class="btn btn--ghost" href="{{ route('menu') }}">{{ __('koba.cta.menu') }}</a>
                 <a class="btn btn--ghost" href="{{ route('locations') }}">{{ __('koba.cta.find') }}</a>
             </div>

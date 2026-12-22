@@ -17,7 +17,8 @@ use Illuminate\View\View;
 class LocatorController extends Controller
 {
     /** Forms that can send visitors here, by route name. Nothing else is a valid return. */
-    private const FORMS = ['order' => 'order', 'contact' => 'contact'];
+    // 'order' used to return to the cake order form; that form is retired, so it opens the QR menu.
+    private const FORMS = ['order' => 'qr-menu', 'contact' => 'contact'];
 
     public function __construct(private BranchLocator $locator) {}
 
@@ -27,8 +28,8 @@ class LocatorController extends Controller
 
         return view('locator.index', [
             'for' => $for,
-            // Standalone (from the Locations page), "use this café" starts a cake order there.
-            'returnTo' => route(self::FORMS[$for] ?? 'order'),
+            // Standalone (from the Locations page), "use this café" opens that café's QR menu.
+            'returnTo' => route(self::FORMS[$for] ?? 'qr-menu'),
             'back' => $for ? route(self::FORMS[$for]) : $this->previous(),
             'branches' => $this->locator->branches(),
             'demoLocation' => config('dashboard.demo_accounts_enabled') ? config('koba.locator.demo_location') : null,

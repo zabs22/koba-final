@@ -13,7 +13,7 @@ class SitemapController extends Controller
         'our-story' => 'monthly',
         'menu' => 'weekly',
         'cakes' => 'weekly',
-        'order' => 'monthly',
+        'qr-menu' => 'weekly',
         'experience' => 'monthly',
         'locations' => 'monthly',
         'contact' => 'yearly',

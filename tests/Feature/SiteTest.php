@@ -17,7 +17,6 @@ class SiteTest extends TestCase
             'our story' => ['/our-story'],
             'menu' => ['/menu'],
             'cakes' => ['/cakes'],
-            'order' => ['/order-a-cake'],
             'experience' => ['/experience'],
             'locations' => ['/locations'],
             'contact' => ['/contact'],
@@ -81,7 +80,23 @@ class SiteTest extends TestCase
         $this->get('/sitemap.xml')
             ->assertOk()
             ->assertHeader('Content-Type', 'application/xml')
-            ->assertSee(route('order'), false);
+            ->assertSee(route('qr-menu'), false)
+            ->assertDontSee('order-a-cake');
+    }
+
+    public function test_the_retired_cake_order_form_opens_the_qr_menu(): void
+    {
+        $this->get('/order-a-cake')->assertRedirect(route('qr-menu'));
+        $this->get('/order-a-cake?branch=atlas')->assertRedirect(route('qr-menu'));
+    }
+
+    public function test_public_pages_link_to_neither_the_cake_order_form_nor_sign_in(): void
+    {
+        foreach (['/', '/our-story', '/menu', '/cakes', '/experience', '/locations', '/contact', '/find-a-cafe'] as $uri) {
+            $this->get($uri)->assertOk()
+                ->assertDontSee('href="'.url('/order-a-cake'), false)
+                ->assertDontSee('href="'.route('login').'"', false);
+        }
     }
 
     public function test_cake_order_validates(): void

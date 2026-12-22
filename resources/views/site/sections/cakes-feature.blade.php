@@ -17,7 +17,7 @@
             <div class="cakes-feature__intro">
                 <p class="lede" data-reveal>Cakes made for every celebration.</p>
                 <div class="btn-row" data-reveal style="--d: 1">
-                    <a class="btn" href="{{ route('order') }}">{{ __('koba.cakes_feature.cta_order') }} <x-site.arrow /></a>
+                    <a class="btn" href="{{ route('qr-menu') }}">{{ __('koba.cakes_feature.cta_order') }} <x-site.arrow /></a>
                     <a class="link" href="{{ route('cakes') }}">{{ __('koba.cakes_feature.cta_explore') }}</a>
                 </div>
             </div>

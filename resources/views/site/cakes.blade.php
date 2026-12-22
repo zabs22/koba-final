@@ -15,7 +15,7 @@
         'lede' => 'Handcrafted cakes for the moments worth celebrating.',
         'slides' => [['cake-opera-chocolate', '50% 58%'], ['cake-trio', '50% 58%'], ['cake-meringue', '50% 58%'], ['cake-chocolate-fudge', '50% 58%'], ['cake-red-velvet', '50% 58%']],
         'actions' => [
-            [__('koba.cakes_page.cta'), route('order'), true],
+            [__('koba.cakes_page.cta'), route('qr-menu'), true],
             [__('koba.cakes_feature.cta_explore'), '#signature'],
         ],
     ])
@@ -41,7 +41,7 @@
                                 <p class="ck-info__count"><span>{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span> / {{ str_pad(count($cakes), 2, '0', STR_PAD_LEFT) }}</p>
                                 <h3 class="ck-info__name display">{{ $cake['name'] }}</h3>
                                 <p class="ck-info__line">{{ $cake['line'] }}</p>
-                                <a class="btn btn--sand" href="{{ route('order', ['cake' => $slug]) }}">{{ $page['order_this'] }} <x-site.arrow /></a>
+                                <a class="btn btn--sand" href="{{ route('qr-menu') }}">{{ $page['order_this'] }} <x-site.arrow /></a>
                             </div>
                         @endforeach
                     </div>
@@ -73,7 +73,7 @@
                     <ul class="list-reset ck-carousel" data-ck-carousel>
                         @foreach ($cakes as $slug => $cake)
                             <li class="ck-slide" id="cake-{{ $slug }}" data-ck-slide style="--i: {{ $loop->index }}">
-                                <a class="ck-slide__card" href="{{ route('order', ['cake' => $slug]) }}" aria-label="Order {{ $cake['name'] }}" draggable="false">
+                                <a class="ck-slide__card" href="{{ route('qr-menu') }}" aria-label="Order {{ $cake['name'] }}" draggable="false">
                                     <x-site.img :src="'cutout-'.$cake['image']" :alt="$cake['name']" sizes="(min-width: 900px) 30vw, 70vw" :eager="$loop->first" draggable="false" />
                                 </a>
                             </li>
@@ -237,7 +237,7 @@
                             </summary>
                             <div class="cakes-seasonal__details">
                                 <p>{{ $occasion['line'] }}</p>
-                                <a class="link" href="{{ route('order') }}">Plan your cake <x-site.arrow /></a>
+                                <a class="link" href="{{ route('qr-menu') }}">Plan your cake <x-site.arrow /></a>
                             </div>
                         </details>
                     @endforeach
@@ -282,7 +282,7 @@
                     <div class="ck-cta__copy">
                         <p class="display display--m">{{ $page['cta_title'] }}</p>
                         <p class="lede">{{ $page['cta_body'] }}</p>
-                        <a class="btn btn--sand" href="{{ route('order') }}">{{ $page['cta'] }} <x-site.arrow /></a>
+                        <a class="btn btn--sand" href="{{ route('qr-menu') }}">{{ $page['cta'] }} <x-site.arrow /></a>
                     </div>
                     <div class="ck-cta__media" aria-hidden="true">
                         <x-site.img src="cake-red-velvet" alt="" sizes="(min-width: 900px) 30vw, 80vw" position="50% 62%" />

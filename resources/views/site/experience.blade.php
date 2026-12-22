@@ -108,7 +108,7 @@
                     <p class="xp-cater__body" data-reveal style="--d: 2">{{ $xp['cater_body'] }}</p>
                     <div class="xp-cater__actions" data-reveal style="--d: 3">
                         <a class="btn" href="{{ route('contact') }}">{{ $xp['cater_events'] }} <x-site.arrow /></a>
-                        <a class="link" href="{{ route('order') }}">{{ $xp['cater_order'] }} <x-site.arrow /></a>
+                        <a class="link" href="{{ route('qr-menu') }}">{{ $xp['cater_order'] }} <x-site.arrow /></a>
                     </div>
                 </div>
 
