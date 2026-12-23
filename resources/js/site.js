@@ -6,7 +6,7 @@ import { $ } from './site/util';
 import { initLoader, initCurtain, initHeader, initOverlayMenu, initCursor } from './site/shell';
 import { initReveals, initParallax, initHeroParallax, initScrub, initManifesto } from './site/motion';
 import { initCart } from './site/cart';
-import { initTabs, initPrinciples, initLocations, initFeatures, initCarousels, initHeroSliders, initDishPreviews } from './site/components';
+import { initTabs, initPrinciples, initLocations, initFeatures, initCarousels, initHeroSliders, initDishPreviews, initVideos } from './site/components';
 
 initCurtain();
 initHeader();
@@ -18,6 +18,7 @@ initPrinciples();
 initLocations();
 initFeatures();
 initHeroSliders();
+initVideos();
 initDishPreviews();
 initCarousels();
 initParallax();

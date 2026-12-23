@@ -137,8 +137,11 @@ class ItemController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'category_id' => ['required', 'integer', Rule::exists('menu_categories', 'id')],
             'description' => ['nullable', 'string', 'max:2000'],
-            'price' => ['required', 'numeric', 'min:0', 'max:99999999', 'decimal:0,2'],
+            // Optional: with no price, guests see "Ask for the price".
+            'price' => ['nullable', 'numeric', 'min:0', 'max:99999999', 'decimal:0,2'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
+            'dietary' => ['nullable', 'array'],
+            'dietary.*' => [Rule::in(array_keys(MenuItem::MARKS))],
             'image' => MenuImages::RULES,
             'remove_image' => ['nullable', 'boolean'],
         ], [
@@ -148,6 +151,8 @@ class ItemController extends Controller
         return [
             ...collect($data)->except(['image', 'remove_image'])->all(),
             'sort_order' => $data['sort_order'] ?? 0,
+            // Kept in the menus' order; none ticked is saved as no marks.
+            'dietary' => array_values(array_intersect(array_keys(MenuItem::MARKS), $data['dietary'] ?? [])) ?: null,
             // Unticked checkboxes are not sent at all.
             'is_available' => $request->boolean('is_available'),
             'is_featured' => $request->boolean('is_featured'),

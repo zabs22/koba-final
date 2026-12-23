@@ -7,11 +7,17 @@
             $note = trans('koba.menu_notes.'.$product['slug']);
             $note = is_array($note) ? $note : [];
             $title = $product['name'];
-            $line = $note['line'] ?? $product['line'] ?? null;
+            // From a branch's printed menu: its own category, description, dietary marks and cafés.
+            $printed = ! empty($product['printed']);
+            $line = $printed ? $product['line'] : ($note['line'] ?? $product['line'] ?? null);
+            $kind = $printed ? $product['kind'] : ($note['kind'] ?? $product['name']);
+            // Printed dishes without a photograph get a compact text card instead of an empty panel.
+            $textOnly = $printed && empty($product['image']);
         @endphp
-        <li class="menu-product" id="{{ $idPrefix }}{{ $product['slug'] }}" data-menu-item data-name="{{ $title }} {{ $product['name'] }}"
+        <li @class(['menu-product', 'menu-product--text' => $textOnly, 'menu-product--printed' => $printed]) id="{{ $idPrefix }}{{ $product['slug'] }}" data-menu-item data-name="{{ $title }} {{ $product['name'] }}"
             @if ($reveal) data-reveal style="--d: {{ $loop->index % 3 }}" @endif>
-            @if (!empty($product['image']))
+            @if ($textOnly)
+            @elseif (!empty($product['image']))
                 <div class="menu-product__media">
                     <x-site.img :src="$product['image']" sizes="(min-width: 1000px) 30vw, (min-width: 600px) 45vw, 92vw" />
                     <span class="menu-product__shade" aria-hidden="true"></span>
@@ -22,9 +28,11 @@
                     <x-site.menu-icon :name="$category" class="menu-product__icon" />
                 </div>
             @endif
+            @if ($kind)
             <p class="menu-product__kind">
-                {{ $note['kind'] ?? $product['name'] }}
+                {{ $kind }}
             </p>
+            @endif
             <div class="menu-product__details">
                 <h3 class="menu-product__name">
                     @if (!empty($product['href']))
@@ -35,12 +43,18 @@
                 </h3>
                 @if (isset($product['price'])) <p class="menu-product__price">{{ $product['price'] }}</p> @endif
             </div>
-            @if (!empty($note['notes']))
+            @if (! $printed && !empty($note['notes']))
                 <ul class="list-reset menu-product__notes" aria-label="Composition">
                     @foreach ($note['notes'] as $part)<li>{{ $part }}</li>@endforeach
                 </ul>
             @endif
-            @if ($line) <p class="menu-product__description">{{ $line }}</p> @endif
+            @if ($line) <p @class(['menu-product__description', 'menu-product__description--full' => $printed])>{{ $line }}</p> @endif
+            @if (!empty($product['marks']))
+                <ul class="list-reset menu-product__marks" aria-label="Dietary">
+                    @foreach ($product['marks'] as $mark)<li class="menu-mark menu-mark--{{ \Illuminate\Support\Str::slug($mark) }}">{{ $mark }}</li>@endforeach
+                </ul>
+            @endif
+            @if (!empty($product['where'])) <p class="menu-product__where">{{ $product['where'] }}</p> @endif
             @if (($product['vegan'] ?? false) === true) <span class="menu-product__vegan">Vegan</span> @endif
             {{-- Was "Add to cart": guests now order at the café, so this opens the QR menu. --}}
             <a class="menu-product__add btn btn--ghost" href="{{ route('qr-menu') }}"

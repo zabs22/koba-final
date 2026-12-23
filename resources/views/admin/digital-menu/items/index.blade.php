@@ -98,7 +98,7 @@
                                     {{ $item->category->name }}
                                     @unless ($item->category->isActive())<span class="ml-1 text-xs text-warning">(hidden)</span>@endunless
                                 </td>
-                                <td class="whitespace-nowrap text-right font-medium tabular-nums">{{ $settings->formatPrice($item->price) }}</td>
+                                <td class="whitespace-nowrap text-right font-medium tabular-nums">@if ($item->price === null)<span class="text-warning">No price yet</span>@else{{ $settings->formatPrice($item->price) }}@endif</td>
                                 <td>
                                     <form method="POST" action="{{ route('admin.digital-menu.items.toggle', $item) }}">
                                         @csrf @method('PATCH')

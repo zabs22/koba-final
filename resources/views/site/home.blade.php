@@ -3,13 +3,16 @@
     <div class="home-flow" data-home>
         {{-- @include('site.sections.intro') --}}
         @include('site.sections.menu-preview')
+        {{-- The second kitchen film (the first plays in the hero). --}}
+        @include('site.sections.kitchen-film')
         {{-- @include('site.sections.creations') --}}
         {{-- @include('site.sections.craft') --}}
         {{-- Celebration cakes (heading + 3D cake ring): hidden for now. --}}
         {{-- @include('site.sections.cakes-feature') --}}
-        @include('site.sections.experience')
+        {{-- The KOBA Experience ("More than just a bakery"): hidden for now. --}}
+        {{-- @include('site.sections.experience') --}}
         @include('site.sections.locations')
-        @include('site.sections.voices')
+        {{-- Guest reviews now sit on the Experience page, before its closing call to action. --}}
 
         {{-- Chapter guide: where you are in the story. Built from [data-chapter] by home.js. --}}
         <nav class="chapters" aria-label="{{ __('koba.chapters.label') }}" data-chapters hidden>

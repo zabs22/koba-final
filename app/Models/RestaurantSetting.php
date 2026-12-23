@@ -22,8 +22,14 @@ class RestaurantSetting extends Model
     }
 
     /** "ETB 1,250" or "ETB 85.50". */
-    public function formatPrice(float|string $amount): string
+    /** Shown instead of a price when an item has none yet. */
+    public const NO_PRICE = 'Ask for the price';
+
+    public function formatPrice(float|string|null $amount): string
     {
+        if ($amount === null || $amount === '') {
+            return self::NO_PRICE;
+        }
         $amount = (float) $amount;
         $decimals = fmod($amount, 1.0) == 0.0 ? 0 : 2;
 

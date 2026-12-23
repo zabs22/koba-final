@@ -103,7 +103,7 @@ return [
             ['value' => '2020', 'count' => 2020, 'from' => 2000, 'label' => 'Founded in Addis Ababa', 'body' => 'Founded with a passion for craftsmanship, quality, and excellence.', 'image' => 'craft-lamination', 'live' => 'years'],
             ['value' => '24h', 'count' => 24, 'from' => 0, 'suffix' => 'h', 'label' => 'A bakery that never sleeps', 'body' => 'Our bakery works around the clock, so every visit meets fresh creations.', 'image' => 'craft-dusting', 'live' => 'clock'],
             ['value' => 'Local', 'label' => 'Ethiopian coffee from local farmers', 'body' => 'Carefully selected and ethically sourced, crafted into espresso and specialty brews.', 'image' => 'drink-tea-pour', 'live' => 'journey'],
-            ['value' => '4', 'count' => 4, 'from' => 0, 'label' => 'Cafés across Addis Ababa', 'body' => 'Kebena, Atlas, 4 Kilo, and Peacock, with Bisrate Gebriel coming soon.', 'image' => 'drink-iced-latte-terrace', 'live' => 'cafes'],
+            ['value' => '4', 'count' => 4, 'from' => 0, 'label' => 'Cafés across Addis Ababa', 'body' => 'Sanford, Atlas, 4 Kilo, and Peacock, with ICS coming soon.', 'image' => 'drink-iced-latte-terrace', 'live' => 'cafes'],
         ],
         'cta' => 'Read Our Story',
 
@@ -163,6 +163,17 @@ return [
         ],
     ],
 
+    // Kitchen films on the homepage: the hero, and "From our kitchen" further down.
+    'film' => [
+        'eyebrow' => 'From our kitchen',
+        'title' => 'Everything from scratch,',
+        'title_em' => 'finished by hand.',
+        'body' => 'Every creation is made from scratch by our pastry team: piped, dusted and finished by hand before it reaches the counter.',
+        'cta' => 'See the menu',
+        'pause' => 'Pause the video',
+        'play' => 'Play the video',
+    ],
+
     'chapters' => [
         'label' => 'Page sections',
         'intro' => 'Rituals',
@@ -170,6 +181,7 @@ return [
         'pillars' => 'Values',
         'craft' => 'Craft',
         'menu' => 'Menu',
+        'kitchen' => 'Kitchen',
         'cakes' => 'Cakes',
         'experience' => 'Experience',
         'manifesto' => 'Manifesto',
@@ -306,9 +318,9 @@ return [
         // 'maps' is the search used for the in-page live map; 'pin' sits on the illustrated map.
         'branches' => [
             'kebena' => [
-                'name' => 'KOBA Patisserie & Bakery | Kebena',
-                'short' => 'Kebena',
-                'tagline' => 'Get Cozy at KOBA Kebena.',
+                'name' => 'KOBA Patisserie & Bakery | Sanford',
+                'short' => 'Sanford',
+                'tagline' => 'Get Cozy at KOBA Sanford.',
                 'mood' => 'Get Cozy',
                 'body' => 'A welcoming space for breakfast, coffee, pastries, lunch, and relaxed conversations.',
                 'phone' => '+251 941 000 022',
@@ -367,9 +379,9 @@ return [
                 'open' => ['weekday' => [7, 21], 'weekend' => [6, 23]],
             ],
         ],
-        'coming' => ['name' => 'Bisrate Gebriel', 'label' => 'Coming soon'],
+        'coming' => ['name' => 'ICS', 'label' => 'Coming soon'],
         'hours' => [
-            ['where' => 'Kebena, 4 Kilo & Peacock', 'days' => 'Monday to Friday', 'time' => '7:00 AM to 9:00 PM'],
+            ['where' => 'Sanford, 4 Kilo & Peacock', 'days' => 'Monday to Friday', 'time' => '7:00 AM to 9:00 PM'],
             ['where' => 'Atlas', 'days' => 'Monday to Friday', 'time' => '7:00 AM to 10:00 PM'],
             ['where' => 'All branches', 'days' => 'Saturday & Sunday', 'time' => '6:00 AM to 11:00 PM'],
         ],
@@ -564,7 +576,7 @@ return [
             [
                 'no' => 'Today',
                 'title' => 'A destination, four times over.',
-                'body' => 'More than a bakery, KOBA has become a destination where taste, design, and experience come together to set a new standard in Kebena, Atlas, 4 Kilo, and Peacock.',
+                'body' => 'More than a bakery, KOBA has become a destination where taste, design, and experience come together to set a new standard in Sanford, Atlas, 4 Kilo, and Peacock.',
                 'image' => 'drink-iced-latte',
             ],
         ],
@@ -622,19 +634,27 @@ return [
                 'label' => 'Cakes',
                 'line' => 'For celebrations large and quiet.',
                 'image' => 'cake-opera-caramel',
-                'items' => ['Trio', 'Chocolate Fudge', 'Opera Caramel', 'Vanilla Éclair', 'Cheesecake'],
+                'items' => ['Trio', 'Chocolate Fudge', 'Opera Caramel', 'Vanilla Éclair', 'Cheesecake',
+                    // From the kitchen's photo shoot (photos: config koba.dish_images).
+                    'Black Forest', 'Red Velvet', 'Tiramisu Cake', 'Opera Cake', 'Trio Chocolate', 'Belgian Chocolate', 'Ethiopian Espresso',
+                    'Honey Caramel Cake', 'Russian Cake', 'Strawberry Vanilla', 'Chocolate Layer Cake', 'Custard Caramel', 'Event Caramel',
+                    'Basque Cheesecake', 'New Cheesecake', 'Banana Slice', 'Marble Slice', 'Lemon Pound'],
             ],
             'pastries' => [
                 'label' => 'Pastries',
                 'line' => 'Laminated in disciplined layers.',
                 'image' => 'almond-croissant',
-                'items' => ['KOBA Croissant', 'Almond Croissant', 'Pecan Tart', 'Éclair', 'White & Dark Chocolate Muffins', 'Vegetable Focaccia'],
+                'items' => ['KOBA Croissant', 'Almond Croissant', 'Pecan Tart', 'Éclair', 'White & Dark Chocolate Muffins', 'Vegetable Focaccia',
+                    // From the kitchen's photo shoot (photos: config koba.dish_images).
+                    'Butter Croissant', 'Chocolate Croissant', 'Portuguese Tart', 'Pineapple Pie', 'Chocolate Donut', 'Custard Donut',
+                    'Fasting Donut', 'Honey Bread', 'Sliced Honey Bread'],
             ],
             'beverages' => [
                 'label' => 'Beverages',
                 'line' => 'Poured slowly, served with care.',
                 'image' => null,
-                'items' => ['Espresso & milk coffee', 'Tea', 'Iced coffee', 'Fresh cold drinks', 'Mojito', 'Lime & mint cooler', 'Strawberry cooler'],
+                // The full drinks list comes from the branches' printed menus (config/branch_menus.php).
+                'items' => [],
             ],
             'chocolates' => [
                 'label' => 'Chocolates',
@@ -646,18 +666,34 @@ return [
                 'label' => 'Breakfast',
                 'line' => 'Morning light into ceremony.',
                 'image' => 'croissant',
-                'items' => ['Eggs Benedict', 'Omelettes', 'French Toast', 'Fluffy Pancakes', 'Chechebsa', 'KOBA Croissant Sandwich', 'Waffles', 'Ful Medames'],
+                // Dishes for this tab and the three below come from the branches' printed menus (config/branch_menus.php).
+                'items' => [],
+            ],
+            'starters' => [
+                'label' => 'Starters & Salads',
+                'line' => 'Something light, or something to share.',
+                'image' => null,
+                'items' => [],
+            ],
+            'sandwiches' => [
+                'label' => 'Sandwiches',
+                'line' => 'Baked bread and croissants, filled to order.',
+                'image' => null,
+                'items' => [],
             ],
             'dishes' => [
-                'label' => 'Dishes',
+                'label' => 'Main Dishes',
                 'line' => 'Stay for lunch. Linger over something warm.',
                 'image' => null,
-                'items' => ['Honey Garlic Chicken', 'Kung Pao Chicken', 'Beef Bourguignon', 'Tagliatelle Meatballs', 'Beef Lasagna', 'Eggplant Lasagna', 'Thai Nile Perch', 'Fish Cakes', 'Vegetable Curry', 'Chicken Nuggets'],
+                'items' => [],
             ],
         ],
         'drinks_eyebrow' => 'From the bar',
         'drinks_title' => 'Coffee, Tea|*& Cold Drinks.*',
         'drinks_line' => 'Poured slowly, served with care.',
+        'drinks_list' => 'The full drinks list',
+        'served_at' => 'At :places',
+        'prices_note' => 'Prices for each café are on its QR menu.',
         'drinks' => [
             ['image' => 'drink-macchiato', 'label' => 'Layered espresso'],
             ['image' => 'drink-cappuccino', 'label' => 'Milk coffee'],
@@ -758,6 +794,35 @@ return [
         'green-mint' => ['kind' => 'Cold drink', 'notes' => ['Fresh mint'], 'line' => 'Fresh mint, bright and cold.'],
         'layered-fresh-juice' => ['kind' => 'Fresh juice', 'notes' => ['Seasonal fruit'], 'line' => 'Fresh fruit, layered by colour.'],
         'strawberry-cooler' => ['kind' => 'Cold drink', 'notes' => ['Strawberry', 'Mint', 'Ice'], 'line' => 'Strawberry and mint over ice.'],
+        // From the kitchen's photo shoot. Sample lines: check them against the real recipes.
+        'black-forest' => ['kind' => 'Cake', 'line' => 'Chocolate sponge layered with cream and cherries, finished with dark chocolate.'],
+        'red-velvet' => ['kind' => 'Cake', 'line' => 'Cocoa-red sponge with a silky cream cheese frosting.'],
+        'tiramisu-cake' => ['kind' => 'Cake', 'line' => 'Espresso-soaked sponge, mascarpone cream and a dusting of cocoa.'],
+        'opera-cake' => ['kind' => 'Cake', 'line' => 'Thin almond sponge, coffee buttercream and chocolate ganache, layered fine.'],
+        'trio-chocolate' => ['kind' => 'Cake', 'line' => 'Dark, milk and white chocolate mousse in three even layers.'],
+        'belgian-chocolate' => ['kind' => 'Cake', 'line' => 'Rich Belgian chocolate mousse on a crisp base, glazed dark.'],
+        'ethiopian-espresso' => ['kind' => 'Cake', 'line' => 'Chocolate and cream layers infused with Ethiopian espresso.'],
+        'honey-caramel-cake' => ['kind' => 'Cake', 'line' => 'Soft honey sponge with caramel cream and a glossy caramel dome.'],
+        'russian-cake' => ['kind' => 'Cake', 'line' => 'Layered sponge with buttercream and nuts, an old favourite.'],
+        'strawberry-vanilla' => ['kind' => 'Cake', 'line' => 'Vanilla sponge with strawberry cream and a bright fruit glaze.'],
+        'chocolate-layer-cake' => ['kind' => 'Cake', 'line' => 'Chocolate sponge and hazelnut cream, crowned with a chocolate plaque.'],
+        'custard-caramel' => ['kind' => 'Cake', 'line' => 'Light sponge layered with vanilla custard and caramel.'],
+        'event-caramel' => ['kind' => 'Cake', 'line' => 'Caramel cream between thin vanilla layers, piped with caramel.'],
+        'basque-cheesecake' => ['kind' => 'Cake', 'line' => 'Burnt-top Basque cheesecake: caramelised outside, creamy within.'],
+        'new-cheesecake' => ['kind' => 'Cake', 'line' => 'Creamy baked cheesecake finished with lemon cream and meringue.'],
+        'chocolate-brownie' => ['kind' => 'Chocolate', 'line' => 'A fudgy chocolate brownie dome topped with a chocolate disc.'],
+        'banana-slice' => ['kind' => 'Loaf slice', 'line' => 'Moist banana bread, sliced thick.'],
+        'marble-slice' => ['kind' => 'Loaf slice', 'line' => 'Vanilla and chocolate swirled through a buttery loaf.'],
+        'lemon-pound' => ['kind' => 'Loaf slice', 'line' => 'Buttery pound cake bright with lemon zest.'],
+        'butter-croissant' => ['kind' => 'Viennoiserie', 'line' => 'All-butter croissant: crisp layers, soft centre.'],
+        'chocolate-croissant' => ['kind' => 'Viennoiserie', 'line' => 'Croissant dough rolled around dark chocolate.'],
+        'portuguese-tart' => ['kind' => 'Pastry', 'line' => 'Flaky pastry around a caramelised custard centre.'],
+        'pineapple-pie' => ['kind' => 'Pastry', 'line' => 'Golden pastry filled with sweet pineapple.'],
+        'chocolate-donut' => ['kind' => 'Donut', 'line' => 'Soft yeast donut dipped in chocolate glaze.'],
+        'custard-donut' => ['kind' => 'Donut', 'line' => 'Sugar-dusted donut filled with vanilla custard.'],
+        'fasting-donut' => ['kind' => 'Donut', 'line' => 'Our donut for fasting days, golden and lightly sweet.'],
+        'honey-bread' => ['kind' => 'Bread', 'line' => 'Soft, lightly sweet bread made with honey.'],
+        'sliced-honey-bread' => ['kind' => 'Bread', 'line' => 'Flaky honey bread, cut into pieces to share.'],
     ],
 
     'cart' => [

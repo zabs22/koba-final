@@ -126,7 +126,7 @@
                                                 <div class="min-w-0">
                                                     <a href="{{ route('admin.digital-menu.items.edit', $item) }}" class="font-medium text-ink hover:underline">{{ $item->name }}</a>
                                                     <p class="text-xs text-ink-faint">
-                                                        Usual price {{ $settings->formatPrice($item->price) }}
+                                                        @if ($item->price === null)<span class="text-warning">No usual price yet</span>@else Usual price {{ $settings->formatPrice($item->price) }}@endif
                                                         @unless ($item->is_available)<span class="ml-1 text-warning">· Off at every branch</span>@endunless
                                                     </p>
                                                 </div>
@@ -137,7 +137,7 @@
                                                 <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs font-medium text-ink-faint">{{ $settings->currency }}</span>
                                                 <input name="items[{{ $item->id }}][price]" type="number" inputmode="decimal" min="0" step="0.01"
                                                        class="field pl-12 tabular-nums @error("items.{$item->id}.price") border-danger @enderror"
-                                                       value="{{ $price }}" placeholder="{{ rtrim(rtrim(number_format((float) $item->price, 2, '.', ''), '0'), '.') }}"
+                                                       value="{{ $price }}" placeholder="{{ $item->price === null ? 'Not set' : rtrim(rtrim(number_format((float) $item->price, 2, '.', ''), '0'), '.') }}"
                                                        :disabled="!on" aria-label="Price of {{ $item->name }} at {{ $branch['short'] }}">
                                             </div>
                                             @error("items.{$item->id}.price")<p class="mt-1 text-xs text-danger">{{ $message }}</p>@enderror

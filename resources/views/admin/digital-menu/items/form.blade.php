@@ -44,8 +44,9 @@
                     <div class="relative">
                         <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs font-medium text-ink-faint">{{ $settings->currency }}</span>
                         <input id="i-price" name="price" type="number" inputmode="decimal" min="0" step="0.01" class="field pl-12 tabular-nums @error('price') border-danger @enderror"
-                               value="{{ old('price', $item->price) }}" required placeholder="0.00">
+                               value="{{ old('price', $item->price) }}" placeholder="0.00">
                     </div>
+                    <p class="mt-1 text-xs text-ink-faint">Leave empty until it's set: guests see "Ask for the price".</p>
                     @error('price')<p class="mt-1 text-xs text-danger">{{ $message }}</p>@enderror
                 </div>
                 <div class="sm:col-span-2" x-data="{ count: @js(mb_strlen((string) old('description', $item->description))) }">
@@ -77,6 +78,19 @@
                     <input type="checkbox" name="is_featured" value="1" class="mt-0.5 rounded border-line-strong text-accent focus:ring-accent/30" @checked(old('is_featured', $item->is_featured))>
                     <span><span class="block font-medium text-ink">Featured</span><span class="text-xs text-ink-faint">Shown among the highlights at the top of the menu.</span></span>
                 </label>
+                <fieldset>
+                    <legend class="label">Dietary marks</legend>
+                    <div class="flex flex-wrap gap-x-4 gap-y-2">
+                        @foreach (\App\Models\MenuItem::MARKS as $key => $label)
+                            <label class="inline-flex items-center gap-2 text-sm text-ink">
+                                <input type="checkbox" name="dietary[]" value="{{ $key }}" class="rounded border-line-strong text-accent focus:ring-accent/30" @checked(in_array($key, old('dietary', $item->dietary ?? []), true))>
+                                {{ $label }}
+                            </label>
+                        @endforeach
+                    </div>
+                    <p class="mt-1 text-xs text-ink-faint">Shown as small labels on the guest menu, as on the printed menus.</p>
+                    @error('dietary.*')<p class="mt-1 text-xs text-danger">{{ $message }}</p>@enderror
+                </fieldset>
                 <div>
                     <label class="label" for="i-sort">Position in its category</label>
                     <input id="i-sort" name="sort_order" type="number" min="0" max="65535" class="field w-28 @error('sort_order') border-danger @enderror" value="{{ old('sort_order', $item->sort_order ?? 0) }}">

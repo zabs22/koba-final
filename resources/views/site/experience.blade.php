@@ -132,6 +132,6 @@
         {{-- @include('site.partials.experience-classic') --}}
     </div>
 
-    {{-- @include('site.sections.voices') --}}
+    @include('site.sections.voices')
     @include('site.sections.final-cta')
 </x-site.layout>

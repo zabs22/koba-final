@@ -16,6 +16,8 @@
         'price' => $settings->formatPrice($item->displayPrice()),
         'image' => $item->imageUrl(),
         'featured' => $item->is_featured,
+        'ask' => $item->displayPrice() === null,
+        'dietary' => $item->dietaryLabels(),
         'category' => $categories->firstWhere('id', $item->category_id)?->name,
     ]]);
     $description = $settings->description ?: 'Browse our menu and prices. When you are ready, our team will take your order at the table.';
@@ -146,7 +148,7 @@
                                     </span>
                                     <span class="qm-feature__body">
                                         <span class="qm-feature__name">{{ $item->name }}</span>
-                                        <span class="qm-feature__price">{{ $settings->formatPrice($item->displayPrice()) }}</span>
+                                        <span class="qm-feature__price @if ($item->displayPrice() === null) is-ask @endif">{{ $settings->formatPrice($item->displayPrice()) }}</span>
                                     </span>
                                 </button>
                             </li>
@@ -181,9 +183,14 @@
                                         <span class="qm-card__body">
                                             <span class="qm-card__top">
                                                 <span class="qm-card__name">{{ $item->name }}</span>
-                                                <span class="qm-card__price">{{ $settings->formatPrice($item->displayPrice()) }}</span>
+                                                <span class="qm-card__price @if ($item->displayPrice() === null) is-ask @endif">{{ $settings->formatPrice($item->displayPrice()) }}</span>
                                             </span>
                                             @if ($item->description)<span class="qm-card__text">{{ $item->description }}</span>@endif
+                                            @if ($item->dietaryLabels())
+                                                <span class="qm-marks" aria-label="Dietary: {{ implode(', ', $item->dietaryLabels()) }}">
+                                                    @foreach ($item->dietaryLabels() as $mark)<span class="qm-mark qm-mark--{{ \Illuminate\Support\Str::slug($mark) }}">{{ $mark }}</span>@endforeach
+                                                </span>
+                                            @endif
                                             <span class="qm-status is-on">Available today</span>
                                         </span>
                                     </button>
@@ -207,7 +214,8 @@
         <div class="qm-wrap qm-foot__inner">
             <div>
                 <p class="qm-foot__name">{{ $name }} · {{ $branch['short'] }}</p>
-                <p class="qm-foot__note">Prices are in {{ $settings->currency }}. This menu is for browsing: please order with our team.</p>
+                <p class="qm-foot__note">Prices are in {{ $settings->currency }} and include 15% VAT and a 10% service charge. This menu is for browsing: please order with our team.</p>
+                <p class="qm-foot__note">Allergy notice: food may contain dairy, gluten, soybeans, nuts, shellfish or alcohol. Please ask your waiter.</p>
             </div>
             <ul class="qm-foot__contact" role="list">
                 @if ($branch['area'])<li>{{ $branch['area'] }}</li>@endif
@@ -218,26 +226,47 @@
         </div>
     </footer>
 
-    {{-- One item, larger: photo and the full description --}}
+    {{-- One item, larger: photo, the full description and the way to the nearest café.
+         Phones: a sheet from the bottom (swipe down to close). Wider screens: a split card. --}}
     @if ($items->isNotEmpty())
         <dialog class="qm-dialog" data-qm-dialog aria-labelledby="qm-dialog-title">
-            <div class="qm-dialog__panel">
+            <div class="qm-dialog__shell" data-qm-d-shell>
+                <span class="qm-dialog__handle" aria-hidden="true"></span>
                 <button type="button" class="qm-dialog__close" data-qm-close aria-label="Close">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
-                <div class="qm-media qm-dialog__media" data-qm-d-media>
-                    <img alt="" data-qm-d-image>
-                    <span class="qm-media__empty" data-qm-d-empty><x-site.mark /></span>
-                </div>
-                <div class="qm-dialog__body">
-                    <p class="qm-eyebrow qm-eyebrow--dark" data-qm-d-category></p>
-                    <h2 id="qm-dialog-title" class="qm-dialog__title" data-qm-d-name></h2>
-                    <div class="qm-dialog__row">
-                        <span class="qm-dialog__price" data-qm-d-price></span>
-                        <span class="qm-status is-on">Available today</span>
+                <div class="qm-dialog__panel" data-qm-d-panel>
+                    <figure class="qm-dialog__frame">
+                        <div class="qm-media qm-dialog__media" data-qm-d-media>
+                            <img alt="" data-qm-d-image>
+                            <span class="qm-media__empty" data-qm-d-empty><x-site.mark /></span>
+                        </div>
+                        <span class="qm-badge qm-dialog__badge" data-qm-d-badge hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>House favourite</span>
+                    </figure>
+                    <div class="qm-dialog__body">
+                        <div class="qm-dialog__copy">
+                            <p class="qm-dialog__tag" data-qm-d-category></p>
+                            <h2 id="qm-dialog-title" class="qm-dialog__title" data-qm-d-name></h2>
+                            <p class="qm-dialog__text" data-qm-d-text></p>
+                            <p class="qm-marks qm-dialog__marks" data-qm-d-marks hidden></p>
+                            <dl class="qm-dialog__facts">
+                                <div class="qm-dialog__fact">
+                                    <dt>Price</dt>
+                                    <dd class="qm-dialog__price" data-qm-d-price></dd>
+                                </div>
+                                <div class="qm-dialog__fact">
+                                    <dt>Today at {{ $branch['short'] }}</dt>
+                                    <dd><span class="qm-status is-on">Available</span></dd>
+                                </div>
+                            </dl>
+                        </div>
+                        <div class="qm-dialog__foot">
+                            <a class="qm-cta" href="{{ route('locator') }}">
+                                <span>Visit our nearest location</span>
+                                <span class="qm-cta__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+                            </a>
+                        </div>
                     </div>
-                    <p class="qm-dialog__text" data-qm-d-text></p>
-                    <p class="qm-dialog__note">To order, please ask our team.</p>
                 </div>
             </div>
         </dialog>

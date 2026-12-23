@@ -322,17 +322,27 @@ function initNearby() {
     }
 }
 
-/* ---------- Item dialog -------------------------------------------------- */
+/* ---------- Item dialog --------------------------------------------------
+ * Opens with the dish's details, closes with a short exit animation (the close
+ * button, a tap on the backdrop, Escape), and on phones the sheet can be
+ * swiped down to close.
+ */
 function initDialog() {
     const dialog = $('[data-qm-dialog]');
     const data = $('#qm-items');
     if (!dialog || !data || typeof dialog.showModal !== 'function') return;
 
     const items = JSON.parse(data.textContent);
+    const shell = $('[data-qm-d-shell]', dialog);
+    const panel = $('[data-qm-d-panel]', dialog);
     const media = $('[data-qm-d-media]', dialog);
     const image = $('[data-qm-d-image]', dialog);
     const empty = $('[data-qm-d-empty]', dialog);
+    const price = $('[data-qm-d-price]', dialog);
+    const sheet = window.matchMedia('(max-width: 719px)');
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     let opener = null;
+    let closing = false;
 
     const open = (id, trigger) => {
         const item = items[id];
@@ -340,13 +350,24 @@ function initDialog() {
         opener = trigger;
 
         $('[data-qm-d-name]', dialog).textContent = item.name;
-        $('[data-qm-d-category]', dialog).textContent = item.featured ? `${item.category} · House favourite` : item.category;
-        $('[data-qm-d-price]', dialog).textContent = item.price;
+        $('[data-qm-d-category]', dialog).textContent = item.category || '';
+        $('[data-qm-d-badge]', dialog).hidden = !item.featured;
+        price.textContent = item.price;
+        price.classList.toggle('is-ask', !!item.ask);
         $('[data-qm-d-text]', dialog).textContent = item.description || '';
+        const marks = $('[data-qm-d-marks]', dialog);
+        marks.replaceChildren(...(item.dietary || []).map((label) => {
+            const mark = document.createElement('span');
+            mark.className = `qm-mark qm-mark--${label.toLowerCase()}`;
+            mark.textContent = label;
+            return mark;
+        }));
+        marks.hidden = !marks.childElementCount;
         empty.hidden = !!item.image;
         if (item.image) {
             media.classList.remove('is-loaded');
             image.hidden = false;
+            image.alt = item.name;
             image.onload = () => media.classList.add('is-loaded');
             image.src = item.image;
             if (image.complete && image.naturalWidth) media.classList.add('is-loaded');
@@ -356,9 +377,30 @@ function initDialog() {
             media.classList.add('is-loaded');
         }
 
+        closing = false;
+        dialog.classList.remove('is-closing', 'is-dragging');
+        shell.style.transform = '';
         dialog.showModal();
+        panel.scrollTop = 0;
+        $('.qm-dialog__body', dialog).scrollTop = 0;
         document.body.classList.add('qm-locked');
         $('[data-qm-close]', dialog).focus();
+    };
+
+    // Plays the exit animation, then closes. Without motion it closes at once.
+    const dismiss = () => {
+        if (!dialog.open || closing) return;
+        if (still.matches) return dialog.close();
+        closing = true;
+        dialog.classList.add('is-closing');
+        let done = false;
+        const finish = () => {
+            if (done) return;
+            done = true;
+            dialog.close();
+        };
+        shell.addEventListener('animationend', finish, { once: true });
+        setTimeout(finish, 450);
     };
 
     document.addEventListener('click', (event) => {
@@ -366,15 +408,76 @@ function initDialog() {
         if (trigger) open(trigger.dataset.qmOpen, trigger);
     });
 
-    $('[data-qm-close]', dialog).addEventListener('click', () => dialog.close());
-    // A tap on the backdrop (outside the panel) closes it.
+    $('[data-qm-close]', dialog).addEventListener('click', dismiss);
+    // A tap on the backdrop (outside the card) closes it.
     dialog.addEventListener('click', (event) => {
-        if (event.target === dialog) dialog.close();
+        if (event.target === dialog) dismiss();
+    });
+    // Escape: animate out instead of vanishing.
+    dialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        dismiss();
     });
     dialog.addEventListener('close', () => {
+        closing = false;
+        dialog.classList.remove('is-closing', 'is-dragging');
+        shell.style.transform = '';
         document.body.classList.remove('qm-locked');
         opener?.focus({ preventScroll: true });
     });
+
+    // Phones: drag the sheet down from the top of its content to close it.
+    let startY = null;
+    let lastY = 0;
+    let lastT = 0;
+    let speed = 0;
+    shell.addEventListener('touchstart', (event) => {
+        if (!sheet.matches || closing || panel.scrollTop > 0 || event.touches.length > 1) return;
+        startY = lastY = event.touches[0].clientY;
+        lastT = event.timeStamp;
+        speed = 0;
+    }, { passive: true });
+    shell.addEventListener('touchmove', (event) => {
+        if (startY === null) return;
+        const y = event.touches[0].clientY;
+        const pulled = y - startY;
+        if (pulled <= 0) {
+            dialog.classList.remove('is-dragging');
+            shell.style.transform = '';
+            return;
+        }
+        if (panel.scrollTop > 0) return;
+        if (event.cancelable) event.preventDefault();
+        dialog.classList.add('is-dragging');
+        shell.style.transform = `translateY(${pulled}px)`;
+        speed = (y - lastY) / Math.max(1, event.timeStamp - lastT);
+        lastY = y;
+        lastT = event.timeStamp;
+    }, { passive: false });
+    const release = () => {
+        if (startY === null) return;
+        const pulled = lastY - startY;
+        startY = null;
+        if (!dialog.classList.contains('is-dragging')) return;
+        if (pulled > 120 || speed > 0.6) {
+            // Carry on from where the finger let go.
+            shell.style.transition = 'transform 0.3s cubic-bezier(0.32, 0.72, 0, 1)';
+            shell.style.transform = 'translateY(100%)';
+            setTimeout(() => {
+                shell.style.transition = '';
+                dialog.close();
+            }, 300);
+        } else {
+            shell.style.transition = 'transform 0.45s cubic-bezier(0.32, 0.72, 0, 1)';
+            shell.style.transform = '';
+            setTimeout(() => {
+                shell.style.transition = '';
+                dialog.classList.remove('is-dragging');
+            }, 450);
+        }
+    };
+    shell.addEventListener('touchend', release);
+    shell.addEventListener('touchcancel', release);
 }
 
 initImages();

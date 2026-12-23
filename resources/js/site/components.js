@@ -299,3 +299,54 @@ export function initDishPreviews() {
         list.addEventListener('pointerenter', warm, { once: true });
     });
 }
+
+/* ---------- Kitchen films (homepage hero and "From our kitchen") --------- */
+/*
+ * Muted, looping, decorative films ([data-video]). Each plays only while on
+ * screen, has a pause button ([data-video-toggle aria-controls=id]) that the
+ * visitor's choice sticks to, and stays on its poster with reduced motion.
+ * [data-video-lazy] films load nothing until they are about to scroll into view.
+ */
+export function initVideos() {
+    $$('[data-video]').forEach((video) => {
+        const toggle = $(`[data-video-toggle][aria-controls="${video.id}"]`);
+        let paused = reduceMotion; // the visitor's choice (or their motion setting)
+        let visible = false;
+
+        const label = () => {
+            if (!toggle) return;
+            toggle.classList.toggle('is-paused', paused);
+            toggle.setAttribute('aria-label', paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause);
+        };
+        const sync = () => {
+            if (!paused && visible) {
+                if (video.preload === 'none') video.preload = 'auto';
+                video.play().catch(() => { /* autoplay blocked: the poster stays, the button can start it */ paused = true; label(); });
+            } else {
+                video.pause();
+            }
+        };
+
+        // Wide screens play the 16:9 cut (<source media>); give them its matching poster too.
+        if (video.dataset.posterWide && window.matchMedia('(min-width: 900px)').matches) video.poster = video.dataset.posterWide;
+        if (reduceMotion) video.removeAttribute('autoplay');
+        video.pause();
+        label();
+
+        toggle?.addEventListener('click', () => {
+            paused = !paused;
+            label();
+            sync();
+        });
+
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(([entry]) => {
+                visible = entry.isIntersecting;
+                sync();
+            }, { rootMargin: video.hasAttribute('data-video-lazy') ? '200px 0px' : '0px' }).observe(video);
+        } else {
+            visible = true;
+            sync();
+        }
+    });
+}

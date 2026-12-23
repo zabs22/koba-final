@@ -5,7 +5,7 @@
 --}}
     {{-- Chapters --}}
     @php
-        $seals = ['Est. 2020 · Addis Ababa · KOBA Patisserie & Bakery ·', 'Laminated · Glazed · Finished by hand ·', 'Kebena · Atlas · 4 Kilo · Peacock · KOBA ·'];
+        $seals = ['Est. 2020 · Addis Ababa · KOBA Patisserie & Bakery ·', 'Laminated · Glazed · Finished by hand ·', 'Sanford · Atlas · 4 Kilo · Peacock · KOBA ·'];
     @endphp
     <section class="chapters section is-white" aria-label="{{ __('koba.story.eyebrow') }}">
         {{-- Café paper: brand pattern band + a drifting sand leaf --}}

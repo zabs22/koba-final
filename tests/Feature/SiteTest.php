@@ -55,7 +55,7 @@ class SiteTest extends TestCase
         }
 
         // Beverages are merged into the photo drinks list, so duplicates like "Tea" appear once by name.
-        foreach (trans('koba.menu_page.sections.beverages.items') as $name) {
+        foreach (trans('koba.menu_page.sections.beverages')['items'] as $name) {
             $response->assertSee(e($name), false);
         }
 
@@ -73,6 +73,68 @@ class SiteTest extends TestCase
             ->assertSee('id="cakes" aria-labelledby="menu-cakes" data-menu-section  hidden', false);
         $this->get('/menu?category=unknown')->assertOk()
             ->assertSee('id="cakes" aria-labelledby="menu-cakes" data-menu-section >', false);
+    }
+
+    public function test_home_plays_the_kitchen_films(): void
+    {
+        $this->get('/')->assertOk()
+            // Hero: the first film, with its poster and a pause button; the cake slider is gone.
+            ->assertSee('videos/web/koba-hero-1.mp4', false)
+            ->assertSee('videos/web/koba-hero-1-poster.webp', false)
+            ->assertSee('data-video-toggle aria-controls="hero-film"', false)
+            ->assertDontSee('data-hero-slider', false)
+            // Further down: the second film, loaded only when it nears the screen.
+            ->assertSee('videos/web/koba-hero-2.mp4', false)
+            ->assertSee('data-video data-video-lazy', false)
+            ->assertSee(trans('koba.film.eyebrow'));
+
+        foreach (['koba-hero-1.mp4', 'koba-hero-1-wide.mp4', 'koba-hero-1-poster.webp', 'koba-hero-1-wide-poster.webp', 'koba-hero-2.mp4', 'koba-hero-2-wide.mp4', 'koba-hero-2-poster.webp', 'koba-hero-2-wide-poster.webp'] as $file) {
+            $this->assertFileExists(public_path("videos/web/$file"));
+        }
+    }
+
+    public function test_reviews_moved_from_home_to_the_experience_page(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertDontSee('id="experience-title"', false)
+            ->assertDontSee('id="voices-title"', false);
+
+        $this->get('/experience')->assertOk()
+            ->assertSeeInOrder(['id="xp-cater-title"', 'id="voices-title"', 'id="final-cta-title"'], false);
+    }
+
+    public function test_branch_names_read_sanford_and_ics(): void
+    {
+        $this->get('/locations')->assertOk()
+            ->assertSee('Sanford')->assertSee('ICS')
+            ->assertDontSee('Bisrate Gebriel');
+    }
+
+    public function test_menu_lists_the_branches_printed_menus(): void
+    {
+        $this->get('/menu?category=breakfast')->assertOk()
+            ->assertSee('>Starters &amp; Salads</a>', false)->assertSee('>Main Dishes</a>', false)
+            ->assertSee('id="breakfast-eggs-benedict"', false)->assertSee('Pasteurized poached eggs')
+            // One card for a dish both cafés serve.
+            ->assertSee('id="breakfast-ful-medames"', false)->assertSee('At Atlas &amp; Peacock', false)
+            ->assertSee('id="sandwiches-cheese-steak-sandwich"', false)->assertSee('id="dishes-beef-bulgogi"', false)
+            ->assertSee('class="menu-mark menu-mark--seafood"', false)
+            ->assertSee('id="drink-iced-caramel-latte"', false)->assertSee('The full drinks list')
+            ->assertDontSee('Fish Cakes');
+    }
+
+    public function test_menu_shows_the_new_photographs(): void
+    {
+        $menu = $this->get('/menu')->assertOk();
+        foreach (config('koba.dish_images') as $slug => $image) {
+            if (! str_starts_with($image, 'menu-')) {
+                continue;
+            }
+            $this->assertFileExists(public_path("images/koba/$image-960.webp"));
+            $menu->assertSee("images/koba/$image-480.webp", false);
+        }
+        // New cakes without a Cakes-page entry don't link to one.
+        $menu->assertSee('Black Forest')->assertDontSee('#cake-black-forest', false);
     }
 
     public function test_sitemap_lists_public_pages(): void

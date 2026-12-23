@@ -177,7 +177,9 @@ class DigitalMenuTest extends DashboardTestCase
         $this->serve(MenuItem::factory()->create(['price' => 4.5]), 'kebena');
 
         $this->get(route('qr-menu.branch', 'kebena'))->assertOk()
-            ->assertSee('KOBA Bole')->assertSee('Kebena')->assertSee('tel:+251941000022', false)->assertSee('USD 4.50');
+            ->assertSee('KOBA Bole')->assertSee('Sanford')->assertSee('tel:+251941000022', false)->assertSee('USD 4.50')
+            ->assertSee('Visit our nearest location')->assertSee('href="'.route('locator').'"', false)
+            ->assertDontSee('To order, please ask our team');
     }
 
     /* ---------- Access ---------- */
@@ -457,7 +459,7 @@ class DigitalMenuTest extends DashboardTestCase
         $tart = MenuItem::factory()->for($desserts, 'category')->create(['name' => 'Tart', 'price' => 160]);
         $this->serve($tart, 'kebena');
 
-        $this->actingAs($admin)->get(route('admin.digital-menu.branches.edit', 'kebena'))->assertOk()->assertSee('Kebena menu')->assertSee('Eggs')->assertSee('Usual price ETB 200');
+        $this->actingAs($admin)->get(route('admin.digital-menu.branches.edit', 'kebena'))->assertOk()->assertSee('Sanford menu')->assertSee('Eggs')->assertSee('Usual price ETB 200');
 
         $this->actingAs($admin)->put(route('admin.digital-menu.branches.update', 'kebena'), [
             'categories' => [$breakfast->id],
@@ -483,7 +485,7 @@ class DigitalMenuTest extends DashboardTestCase
         ])->assertSessionHasErrors('items.'.$eggs->id.'.price');
 
         $this->actingAs($admin)->get(route('admin.digital-menu.branches.edit', 'nowhere'))->assertNotFound();
-        $this->actingAs($admin)->get(route('admin.digital-menu.branches.index'))->assertOk()->assertSee('Kebena')->assertSee('Peacock');
+        $this->actingAs($admin)->get(route('admin.digital-menu.branches.index'))->assertOk()->assertSee('Sanford')->assertSee('Peacock');
     }
 
     public function test_admin_can_copy_one_branch_menu_to_another(): void
@@ -583,5 +585,119 @@ class DigitalMenuTest extends DashboardTestCase
         // Deleting an item removes its branch rows.
         $item->delete();
         $this->assertFalse(MenuItemBranch::where('item_id', $item->id)->exists());
+    }
+
+    public function test_photo_seeder_puts_every_photo_on_every_branch_menu(): void
+    {
+        $this->seed(\Database\Seeders\DigitalMenuPhotoSeeder::class);
+        $this->seed(\Database\Seeders\DigitalMenuPhotoSeeder::class); // safe to run again
+
+        $this->assertSame(30, MenuItem::count());
+        $this->assertSame(2, MenuCategory::count());
+        $this->assertSame(30 * 4, MenuItemBranch::count());
+        Storage::disk('public')->assertExists('digital-menu/items/photo-black-forest.webp');
+
+        foreach (['kebena', 'atlas', '4-kilo', 'peacock'] as $branch) {
+            $this->get(route('qr-menu.branch', $branch))->assertOk()
+                ->assertSee('Cakes &amp; Slices', false)->assertSee('Black Forest')->assertSee('Honey Bread')
+                ->assertSee('storage/digital-menu/items/photo-red-velvet.webp', false)
+                // Sample prices and descriptions, ready for the team to adjust.
+                ->assertSee('ETB 320')->assertSee('Chocolate sponge layered with cream and cherries')
+                ->assertDontSee('Ask for the price');
+        }
+
+        // An admin's own price or text is never overwritten; only empty ones are filled.
+        $item = MenuItem::firstWhere('name', 'Black Forest');
+        $item->update(['price' => 410, 'description' => 'Our own words.']);
+        MenuItem::firstWhere('name', 'Red Velvet')->update(['price' => null]);
+        $this->seed(\Database\Seeders\DigitalMenuPhotoSeeder::class);
+        $this->assertSame(['410.00', 'Our own words.'], [$item->fresh()->price, $item->fresh()->description]);
+        $this->assertSame('290.00', MenuItem::firstWhere('name', 'Red Velvet')->price);
+    }
+
+    public function test_an_item_can_be_saved_without_a_price(): void
+    {
+        $admin = $this->superAdmin();
+        $category = MenuCategory::create(['name' => 'Cakes']);
+        \App\Support\DigitalMenu\BranchMenu::syncCategory($category, ['atlas', 'kebena']);
+
+        $this->actingAs($admin)->post(route('admin.digital-menu.items.store'), [
+            'category_id' => $category->id, 'name' => 'Russian Cake', 'price' => '', 'is_available' => '1',
+        ])->assertSessionHasNoErrors();
+
+        $item = MenuItem::firstWhere('name', 'Russian Cake');
+        $this->assertNull($item->price);
+        $this->actingAs($admin)->get(route('admin.digital-menu.items.index'))->assertOk()->assertSee('No price yet');
+
+        // A branch price still wins.
+        MenuItemBranch::where('item_id', $item->id)->where('branch_key', 'atlas')->update(['price' => 320]);
+        $this->get(route('qr-menu.branch', 'atlas'))->assertSee('ETB 320');
+        $this->get(route('qr-menu.branch', 'kebena'))->assertSee('Ask for the price');
+    }
+
+    public function test_branch_menu_seeder_serves_each_dish_at_its_own_branch(): void
+    {
+        // Earlier sample data: Cappuccino in Hot Drinks at every branch.
+        $this->seed(\Database\Seeders\DigitalMenuPhotoSeeder::class);
+        $hot = MenuCategory::create(['name' => 'Hot Drinks', 'sort_order' => 2]);
+        $cappuccino = MenuItem::factory()->for($hot, 'category')->create(['name' => 'Cappuccino', 'price' => 95]);
+        foreach (['kebena', 'atlas', '4-kilo', 'peacock'] as $branch) {
+            $this->serve($cappuccino, $branch);
+        }
+
+        $this->seed(\Database\Seeders\BranchMenuSeeder::class);
+        $count = [MenuItem::count(), MenuCategory::count(), MenuItemBranch::count()];
+        $this->seed(\Database\Seeders\BranchMenuSeeder::class);
+        $this->assertSame($count, [MenuItem::count(), MenuCategory::count(), MenuItemBranch::count()], 'Running it again adds nothing.');
+
+        // No duplicates: the existing Cappuccino gets Atlas's price; its usual price stays.
+        $this->assertSame(1, MenuItem::where('name', 'Cappuccino')->count());
+        $this->assertSame('95.00', $cappuccino->fresh()->price);
+        $this->assertSame('320.00', MenuItemBranch::where(['item_id' => $cappuccino->id, 'branch_key' => 'atlas'])->value('price'));
+        // A dish both branches list is one item, priced at each.
+        $ful = MenuItem::where('name', 'Ful Medames')->sole();
+        $this->assertEqualsCanonicalizing(['atlas', 'peacock'], $ful->branchLinks()->pluck('branch_key')->all());
+        // The sample cakes move after the food; the dietary marks are kept.
+        $this->assertSame(['Breakfast', 'Starters & Sides'], MenuCategory::ordered()->limit(2)->pluck('name')->all());
+        $this->assertSame(['fasting', 'vegetarian'], MenuItem::firstWhere('name', 'Avocado Toast')->dietary);
+
+        $this->get(route('qr-menu.branch', 'atlas'))->assertOk()
+            ->assertSee('Eggs Benedict')->assertSee('ETB 850')->assertSee('Iced Caramel Latte')->assertSee('Grilled Salmon with Pineapple Sauce')
+            ->assertSee('Served daily from 7:00 am to 11:30 am.')->assertSee('class="qm-mark qm-mark--seafood"', false)
+            ->assertSee('include 15% VAT and a 10% service charge')->assertDontSee('Oatmeal');
+        $this->get(route('qr-menu.branch', 'peacock'))->assertOk()
+            ->assertSee('Oatmeal')->assertSee('ETB 900')->assertSee('Lunch')->assertDontSee('Eggs Benedict')->assertDontSee('Iced Caramel Latte');
+        // Branches without a printed menu are untouched.
+        foreach (['kebena', '4-kilo'] as $branch) {
+            $this->get(route('qr-menu.branch', $branch))->assertOk()->assertSee('Black Forest')->assertDontSee('Eggs Benedict')->assertDontSee('Oatmeal');
+        }
+
+        // The admin's own branch price, and a dish taken off a branch, survive another run.
+        MenuItemBranch::where(['item_id' => $ful->id, 'branch_key' => 'atlas'])->update(['price' => 900]);
+        $benedict = MenuItem::firstWhere('name', 'Eggs Benedict');
+        MenuItemBranch::where(['item_id' => $benedict->id, 'branch_key' => 'atlas'])->update(['is_available' => false]);
+        $this->seed(\Database\Seeders\BranchMenuSeeder::class);
+        $this->assertSame('900.00', MenuItemBranch::where(['item_id' => $ful->id, 'branch_key' => 'atlas'])->value('price'));
+        $this->assertFalse(MenuItemBranch::where(['item_id' => $benedict->id, 'branch_key' => 'atlas'])->value('is_available'));
+    }
+
+    public function test_admin_sets_an_items_dietary_marks(): void
+    {
+        $admin = $this->superAdmin();
+        $category = MenuCategory::create(['name' => 'Salads']);
+        \App\Support\DigitalMenu\BranchMenu::syncCategory($category, ['atlas']);
+
+        $this->actingAs($admin)->get(route('admin.digital-menu.items.create'))->assertOk()->assertSee('Dietary marks');
+        $this->actingAs($admin)->post(route('admin.digital-menu.items.store'), [
+            'category_id' => $category->id, 'name' => 'Greek Salad', 'price' => '1200', 'is_available' => '1',
+            'dietary' => ['vegetarian', 'dairy'],
+        ])->assertSessionHasNoErrors();
+        $item = MenuItem::firstWhere('name', 'Greek Salad');
+        $this->assertSame(['dairy', 'vegetarian'], $item->dietary);
+        $this->get(route('qr-menu.branch', 'atlas'))->assertSee('Dietary: Dairy, Vegetarian');
+
+        $this->actingAs($admin)->post(route('admin.digital-menu.items.store'), [
+            'category_id' => $category->id, 'name' => 'Odd Salad', 'dietary' => ['spicy'],
+        ])->assertSessionHasErrors('dietary.0');
     }
 }
