@@ -1,0 +1,190 @@
+/* ==========================================================================
+   KOBA — homepage location picker (site/sections/qr-places.blade.php)
+   The QR menu's "Where are you today?" rules (resources/css/qr-menu.css), scoped
+   to .home-places so they don't touch the rest of the site. Keep in step with
+   qr-menu.css if the picker changes there.
+   ========================================================================== */
+
+/* Tokens the QR menu has that the site doesn't (or sets differently). */
+.home-places {
+    --brown: #7a4e22;
+    --white: #fff;
+    --line: rgba(6, 46, 34, 0.12);
+    --radius: 18px;
+    --shadow: 0 1px 2px rgba(3, 35, 26, 0.05), 0 8px 24px -12px rgba(3, 35, 26, 0.18);
+}
+.home-places h2, .home-places p { margin: 0; }
+.home-places img { display: block; max-width: 100%; }
+.home-places button { font: inherit; color: inherit; }
+.home-places svg { flex: none; }
+.home-places .qm-places__list { margin: 0; padding: 0; list-style: none; }
+
+.home-places .qm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.home-places .qm-eyebrow { font: 700 0.6875rem/1 var(--f-display); letter-spacing: 0.24em; text-transform: uppercase; color: var(--sand); }
+.home-places .qm-eyebrow--dark { color: var(--brown); }
+.home-places .qm-search { position: relative; display: flex; align-items: center; }
+.home-places .qm-search > svg { position: absolute; left: 14px; width: 18px; height: 18px; fill: none; stroke: var(--ink-faint); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.home-places .qm-search input { width: 100%; height: 44px; padding: 0 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); color: var(--ink); font: 400 1rem var(--f-body); appearance: none; transition: border-color 0.2s, box-shadow 0.2s; }
+.home-places .qm-search input::placeholder { color: var(--ink-faint); }
+.home-places .qm-search input::-webkit-search-cancel-button { display: none; }
+.home-places .qm-search input:focus { outline: none; border-color: var(--g-600); box-shadow: 0 0 0 3px rgba(0, 106, 71, 0.15); }
+.home-places .qm-search__clear { position: absolute; right: 6px; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 9px; background: none; cursor: pointer; }
+.home-places .qm-search__clear svg { width: 16px; height: 16px; fill: none; stroke: var(--ink-soft); stroke-width: 2; stroke-linecap: round; }
+.home-places .qm-search__clear:hover { background: var(--cream-2); }
+.no-js .home-places .qm-search { display: none; }
+@media (min-width: 900px) {
+    .home-places .qm-search { flex: 0 0 280px; }
+}
+.home-places .qm-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: clamp(16px, 3vw, 28px); }
+.home-places .qm-head .qm-eyebrow { flex-basis: 100%; margin-bottom: 4px; }
+.home-places .qm-head__title { font: 800 clamp(1.5rem, 4.6vw, 2.25rem)/1.1 var(--f-display); letter-spacing: -0.015em; }
+.home-places .qm-head__count { font-size: 0.8125rem; color: var(--ink-faint); }
+.home-places .qm-head__text { flex-basis: 100%; padding-right: max(0px, calc(100% - 60ch)); color: var(--ink-soft); }
+.home-places .qm-media { position: relative; display: block; overflow: hidden; background: var(--cream-2); }
+.home-places .qm-media::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%) var(--cream-2); background-size: 220% 100%; animation: qm-shimmer 1.4s linear infinite; }
+.home-places .qm-media.is-loaded::before, .home-places .qm-media:has(.qm-media__empty)::before { display: none; }
+.home-places .qm-media img { position: relative; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.5s var(--ease), transform 0.7s var(--ease-out); }
+.js .home-places .qm-media:not(.is-loaded) img { opacity: 0; }
+.home-places .qm-media__empty { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #fff9ef, var(--cream-2)); color: rgba(122, 78, 34, 0.35); }
+.home-places .qm-media__empty .mark { width: 22%; max-width: 64px; height: auto; }
+@keyframes qm-shimmer { to { background-position: -120% 0; } }
+.home-places .qm-empty { display: grid; justify-items: center; gap: 10px; padding: clamp(48px, 10vw, 96px) 0; text-align: center; }
+.home-places .qm-empty[hidden] { display: none; }
+.home-places .qm-empty h2 { font: 800 clamp(1.35rem, 4vw, 1.75rem)/1.2 var(--f-display); }
+.home-places .qm-empty p { max-width: 42ch; color: var(--ink-soft); }
+.home-places .qm-empty__icon { width: 44px; height: 44px; margin-bottom: 6px; fill: none; stroke: var(--brown); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
+.home-places .qm-button { display: inline-flex; align-items: center; margin-top: 8px; height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--g-900); color: var(--cream); font-weight: 600; text-decoration: none; cursor: pointer; }
+.home-places .qm-places { outline: none; padding-block: clamp(28px, 6vw, 56px) clamp(48px, 8vw, 96px); }
+.home-places .qm-places__head { display: grid; gap: 14px; margin-bottom: clamp(18px, 3vw, 28px); }
+.home-places .qm-places__head .qm-head { margin-bottom: 0; }
+@media (min-width: 760px) {
+    .home-places .qm-places__head { grid-template-columns: 1fr minmax(260px, 340px); align-items: end; }
+}
+.home-places .qm-places__list { display: grid; gap: 14px; }
+@media (min-width: 640px) {
+    .home-places .qm-places__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+}
+@media (min-width: 1080px) {
+    .home-places .qm-places__list { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+}
+.home-places .qm-place__link { display: flex; flex-direction: column; height: 100%; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--white); color: inherit; text-decoration: none; box-shadow: 0 1px 2px rgba(3, 35, 26, 0.04); transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out), border-color 0.3s; }
+.home-places .qm-place__media { aspect-ratio: 2 / 1; }
+@media (min-width: 640px) {
+    .home-places .qm-place__media { aspect-ratio: 16 / 10; }
+}
+.home-places .qm-place__mood { position: absolute; left: 12px; bottom: 12px; padding: 6px 11px; border-radius: 999px; background: rgba(3, 35, 26, 0.72); backdrop-filter: blur(6px); color: var(--cream); font: 700 0.6875rem/1 var(--f-display); letter-spacing: 0.14em; text-transform: uppercase; }
+.home-places .qm-place__body { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 18px 20px 20px; }
+.home-places .qm-place__name { font: 800 1.5rem/1.1 var(--f-display); letter-spacing: -0.015em; }
+.home-places .qm-place__full { font-size: 0.8125rem; color: var(--ink-faint); }
+.home-places .qm-place__meta { display: grid; gap: 6px; margin-top: 8px; font-size: 0.875rem; color: var(--ink-soft); }
+.home-places .qm-place__meta span { display: inline-flex; align-items: center; gap: 8px; }
+.home-places .qm-place__meta svg { width: 16px; height: 16px; fill: none; stroke: var(--brown); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.home-places .qm-place__cta { display: inline-flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 16px; font-weight: 700; color: var(--g-600); }
+.home-places .qm-place__cta svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--ease-out); }
+.home-places .qm-place__link:active { transform: scale(0.99); }
+@media (hover: hover) {
+    .home-places .qm-place__link:hover { transform: translateY(-3px); border-color: rgba(6, 46, 34, 0.2); box-shadow: var(--shadow); }
+    .home-places .qm-place__link:hover .qm-media img { transform: scale(1.05); }
+    .home-places .qm-place__link:hover .qm-place__cta svg { transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .js .home-places .qm-place { opacity: 0; transform: translateY(16px); transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms); }
+    .js .home-places .qm-place.is-in { opacity: 1; transform: none; }
+}
+.home-places .qm-nearby { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: clamp(16px, 3vw, 24px); padding: 12px 14px 12px 12px; border: 1px solid rgba(6, 46, 34, 0.12); border-radius: 16px; background: var(--white); box-shadow: 0 1px 2px rgba(3, 35, 26, 0.04); }
+.home-places .qm-nearby[hidden] { display: none; }
+.home-places .qm-nearby__icon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--cream-2); color: var(--g-600); }
+.home-places .qm-nearby__icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.home-places .qm-nearby[data-state="locating"] .qm-nearby__icon svg { animation: qm-pulse 1.4s var(--ease) infinite; }
+.home-places .qm-nearby__text { flex: 1 1 220px; margin: 0; font-size: 0.9375rem; color: var(--ink-soft); }
+.home-places .qm-nearby[data-state="found"] .qm-nearby__text { color: var(--ink); font-weight: 600; }
+.home-places .qm-nearby__go, .home-places .qm-nearby__retry { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border: 0; border-radius: 999px; font: 600 0.875rem/1 var(--f-body); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.home-places .qm-nearby__go { background: var(--g-900); color: var(--cream); }
+.home-places .qm-nearby__go svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.home-places .qm-nearby__retry { background: var(--cream-2); color: var(--g-900); }
+.home-places .qm-nearby__go[hidden], .home-places .qm-nearby__retry[hidden] { display: none; }
+@keyframes qm-pulse { 50% { opacity: 0.35; transform: scale(0.85); } }
+@media (prefers-reduced-motion: reduce) {
+    .home-places .qm-nearby[data-state="locating"] .qm-nearby__icon svg { animation: none; }
+}
+.home-places .qm-place__nearest { position: absolute; right: 12px; top: 12px; padding: 6px 11px; border-radius: 999px; background: var(--sand); color: var(--g-950); font: 700 0.6875rem/1 var(--f-display); letter-spacing: 0.12em; text-transform: uppercase; }
+.home-places .qm-place__nearest[hidden] { display: none; }
+.home-places .qm-place.is-nearest .qm-place__link { border-color: var(--sand); box-shadow: 0 0 0 1px var(--sand), var(--shadow); }
+@media (prefers-reduced-motion: reduce) {
+    .home-places .qm-media::before { animation: none; }
+}
+
+/* On the homepage: the section's own spacing, and the site's display type for the title. */
+.home-places .qm-head__title { font-size: clamp(1.9rem, 4.4vw, 3.4rem); letter-spacing: -0.02em; }
+.home-places .qm-places__head { margin-bottom: clamp(20px, 3vw, 36px); }
+
+/* ---- Homepage backdrop: KOBA green, after the brand. A deep green with a soft sand glow,
+        the koba leaf in a darker green, and a faint street map in cream and sand. Everything
+        fades out toward the cards so they stay clean; the cards stay white on the green. */
+.home-places {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--on-dark);
+    background:
+        radial-gradient(70% 60% at 88% 0%, rgba(230, 190, 126, 0.16), transparent 70%),
+        radial-gradient(60% 60% at 0% 100%, rgba(0, 106, 71, 0.45), transparent 70%),
+        linear-gradient(180deg, var(--g-900) 0%, var(--g-950) 100%);
+}
+.home-places > .wrap { position: relative; z-index: 1; }
+.home-places__bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.home-places__map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    -webkit-mask-image: radial-gradient(75% 70% at 50% 58%, transparent 30%, #000 85%);
+    mask-image: radial-gradient(75% 70% at 50% 58%, transparent 30%, #000 85%);
+}
+.home-places__streets path { fill: none; stroke: rgba(255, 245, 230, 0.07); stroke-width: 1.5; stroke-linecap: round; }
+.home-places__streets path:nth-child(-n + 2) { stroke-width: 3; stroke: rgba(255, 245, 230, 0.06); }
+.home-places__ring { fill: none; stroke: rgba(230, 190, 126, 0.4); stroke-width: 2; stroke-dasharray: 2 10; stroke-linecap: round; }
+.home-places__leaf { right: -8%; top: -14%; width: min(640px, 46vw); color: rgba(10, 61, 45, 0.85); --rib: var(--g-900); transform: rotate(-18deg); }
+
+/* A thin sand line where the section meets the film above. */
+.home-places::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(230, 190, 126, 0.6), transparent); }
+
+/* Heading on green. */
+.home-places .qm-eyebrow--dark { color: var(--sand); }
+.home-places .qm-head__title { color: var(--cream); }
+
+/* Search and the nearest-café bar: frosted glass on the green. */
+.home-places .qm-search input,
+.home-places .qm-nearby {
+    border-color: rgba(255, 245, 230, 0.16);
+    background: rgba(255, 245, 230, 0.07);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: none;
+}
+.home-places .qm-search input { color: var(--cream); }
+.home-places .qm-search input::placeholder { color: rgba(255, 245, 230, 0.55); }
+.home-places .qm-search input:focus { border-color: var(--sand); box-shadow: 0 0 0 3px rgba(230, 190, 126, 0.2); }
+.home-places .qm-search > svg { stroke: rgba(255, 245, 230, 0.6); }
+.home-places .qm-search__clear svg { stroke: rgba(255, 245, 230, 0.75); }
+.home-places .qm-search__clear:hover { background: rgba(255, 245, 230, 0.1); }
+.home-places .qm-search > svg, .home-places .qm-search__clear { z-index: 1; }
+.home-places .qm-nearby__icon { background: rgba(230, 190, 126, 0.16); color: var(--sand); }
+.home-places .qm-nearby__text { color: var(--on-dark-soft); }
+.home-places .qm-nearby[data-state="found"] .qm-nearby__text { color: var(--cream); }
+.home-places .qm-nearby__go { background: var(--sand); color: var(--g-950); }
+.home-places .qm-nearby__retry { background: rgba(255, 245, 230, 0.1); color: var(--cream); }
+
+/* Cards: white on the green, with a deeper shadow; the nearest one ringed in sand. */
+.home-places .qm-place__link { border-color: transparent; box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.6); color: var(--ink); }
+
+/* No match / nothing open: cream text on the green. */
+.home-places .qm-empty h2 { color: var(--cream); }
+.home-places .qm-empty p { color: var(--on-dark-soft); }
+.home-places .qm-empty__icon { stroke: var(--sand); }
+.home-places .qm-button { background: var(--sand); color: var(--g-950); }
+
+@media (max-width: 899px) {
+    .home-places__leaf { width: 80vw; right: -30%; top: -6%; }
+    .home-places__map { -webkit-mask-image: linear-gradient(180deg, #000, transparent 45%); mask-image: linear-gradient(180deg, #000, transparent 45%); }
+}

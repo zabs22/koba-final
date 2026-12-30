@@ -539,7 +539,10 @@ class DigitalMenuTest extends DashboardTestCase
         // Sign in is hidden for now.
         $menu->assertDontSee('class="header__account"', false)->assertDontSee('href="'.route('login').'"', false);
 
-        $this->get('/')->assertOk()->assertDontSee('data-cart-add', false)->assertSee('View on our menu');
+        // The homepage leads to the menus through the QR menu's location picker (in place of "A taste of KOBA").
+        $this->get('/')->assertOk()->assertDontSee('data-cart-add', false)
+            ->assertSee('Where are you today?')
+            ->assertSee('href="'.route('qr-menu.branch', 'atlas').'"', false);
     }
 
     public function test_item_and_category_forms_assign_branches(): void

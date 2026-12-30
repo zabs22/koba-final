@@ -40,3 +40,5 @@ if ($('[data-story]')) import('./site/home').then((m) => m.initStorySection());
 if ($('[data-pillars]')) import('./site/home').then((m) => m.initPillarsSection());
 if ($('[data-pour]')) import('./site/pour').then((m) => m.initPour());
 if ($('[data-moments]')) import('./site/story').then((m) => m.initStory());
+// The QR menu's location picker, on the homepage (it sets itself up when loaded).
+if ($('[data-qm-place-search]')) import('./qr-menu');

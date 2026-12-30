@@ -311,14 +311,28 @@ function initNearby() {
     retry.addEventListener('click', locate);
 
     // Ask straight away, unless the guest already said no (then just offer the button).
-    if (navigator.permissions?.query) {
-        navigator.permissions.query({ name: 'geolocation' })
-            .then((status) => (status.state === 'denied'
-                ? show('Turn on location in your browser to see the nearest location, or choose one below.', { state: 'error', canRetry: true })
-                : locate()))
-            .catch(locate);
+    const ask = () => {
+        if (navigator.permissions?.query) {
+            navigator.permissions.query({ name: 'geolocation' })
+                .then((status) => (status.state === 'denied'
+                    ? show('Turn on location in your browser to see the nearest location, or choose one below.', { state: 'error', canRetry: true })
+                    : locate()))
+                .catch(locate);
+        } else {
+            locate();
+        }
+    };
+
+    // On the homepage (data-ask="in-view"), wait until the cards are on screen.
+    if (bar.dataset.ask === 'in-view' && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+            if (!entries.some((entry) => entry.isIntersecting)) return;
+            io.disconnect();
+            ask();
+        }, { threshold: 0.25 });
+        io.observe(list);
     } else {
-        locate();
+        ask();
     }
 }
 

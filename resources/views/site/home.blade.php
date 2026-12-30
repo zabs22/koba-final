@@ -2,7 +2,10 @@
     @include('site.sections.hero')
     <div class="home-flow" data-home>
         {{-- @include('site.sections.intro') --}}
-        @include('site.sections.menu-preview')
+        {{-- Choose a location to see its menu (the QR menu's picker). --}}
+        @include('site.sections.qr-places')
+        {{-- A taste of KOBA (four signature cakes): swapped out for the location picker above. --}}
+        {{-- @include('site.sections.menu-preview') --}}
         {{-- The second kitchen film (the first plays in the hero). --}}
         @include('site.sections.kitchen-film')
         {{-- @include('site.sections.creations') --}}
