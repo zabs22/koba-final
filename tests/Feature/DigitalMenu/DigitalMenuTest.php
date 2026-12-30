@@ -595,9 +595,9 @@ class DigitalMenuTest extends DashboardTestCase
         $this->seed(\Database\Seeders\DigitalMenuPhotoSeeder::class);
         $this->seed(\Database\Seeders\DigitalMenuPhotoSeeder::class); // safe to run again
 
-        $this->assertSame(30, MenuItem::count());
-        $this->assertSame(2, MenuCategory::count());
-        $this->assertSame(30 * 4, MenuItemBranch::count());
+        $this->assertSame(88, MenuItem::count());
+        $this->assertSame(6, MenuCategory::count());
+        $this->assertSame(88 * 4, MenuItemBranch::count());
         Storage::disk('public')->assertExists('digital-menu/items/photo-black-forest.webp');
 
         foreach (['kebena', 'atlas', '4-kilo', 'peacock'] as $branch) {
@@ -606,7 +606,8 @@ class DigitalMenuTest extends DashboardTestCase
                 ->assertSee('storage/digital-menu/items/photo-red-velvet.webp', false)
                 // Sample prices and descriptions, ready for the team to adjust.
                 ->assertSee('ETB 320')->assertSee('Chocolate sponge layered with cream and cherries')
-                ->assertDontSee('Ask for the price');
+                // The second batch has no price yet, so those dishes ask for it.
+                ->assertSee('Pecan Tart')->assertSee('Ask for the price');
         }
 
         // An admin's own price or text is never overwritten; only empty ones are filled.

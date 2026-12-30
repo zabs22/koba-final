@@ -97,34 +97,67 @@
             @if ($hasOthers)<a class="qm-button" href="{{ route('qr-menu') }}">See other locations</a>@endif
         </main>
     @else
-        {{-- Categories: sticky bar; on wide screens it holds the search too. --}}
+        {{-- Inside a category: a sticky bar back to the categories. Shown by qr-menu.js. --}}
         <div class="qm-sentinel" data-qm-sentinel aria-hidden="true"></div>
-        <nav class="qm-bar" aria-label="Menu categories" data-qm-bar>
+        <nav class="qm-bar" aria-label="Menu navigation" data-qm-bar hidden>
             <div class="qm-wrap qm-bar__inner">
-                <ul class="qm-cats" role="list" data-qm-cats>
-                    <li><a class="qm-cat is-active" href="#menu" data-qm-cat="all" aria-current="true">All</a></li>
-                    @foreach ($categories as $category)
-                        <li>
-                            <a class="qm-cat" href="#cat-{{ $category->id }}" data-qm-cat="{{ $category->id }}">
-                                @if ($category->imageUrl())<img src="{{ $category->imageUrl() }}" alt="" loading="lazy">@endif
-                                {{ $category->name }}
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-                <div class="qm-search" data-qm-search-wrap>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                    <label class="qm-sr" for="qm-search">Search the menu</label>
-                    <input id="qm-search" type="search" placeholder="Search dishes" autocomplete="off" enterkeyhint="search" data-qm-search>
-                    <button type="button" class="qm-search__clear" data-qm-clear hidden aria-label="Clear search">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-                    </button>
-                </div>
+                <button type="button" class="qm-back" data-qm-back>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                    <span data-qm-back-label>All categories</span>
+                </button>
+                <p class="qm-bar__title" aria-live="polite"><span data-qm-current></span> <span class="qm-bar__count" data-qm-current-count></span></p>
             </div>
         </nav>
 
-        <main id="menu" class="qm-main" tabindex="-1">
+        <main id="menu" class="qm-main" tabindex="-1" data-qm-main>
             <p class="qm-sr" role="status" aria-live="polite" data-qm-status></p>
+
+            {{-- Choose a category: cards in the same style as the locations. Each opens that
+                 category's dishes; without JavaScript they are plain links to the sections below. --}}
+            <section class="qm-pick" aria-labelledby="qm-pick-title" data-qm-pick>
+                <div class="qm-wrap">
+                    <div class="qm-places__head">
+                        <div class="qm-head">
+                            <p class="qm-eyebrow qm-eyebrow--dark">{{ $categories->count() }} {{ str('category')->plural($categories->count()) }} · {{ $items->count() }} {{ str('dish')->plural($items->count()) }}</p>
+                            <h2 id="qm-pick-title" class="qm-head__title">What would you like?</h2>
+                        </div>
+                        <div class="qm-search qm-search--places" data-qm-search-wrap>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                            <label class="qm-sr" for="qm-search">Search the menu</label>
+                            <input id="qm-search" type="search" placeholder="Search all dishes" autocomplete="off" enterkeyhint="search" data-qm-search>
+                            <button type="button" class="qm-search__clear" data-qm-clear hidden aria-label="Clear search">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <ul class="qm-pick__list" role="list" data-qm-picks>
+                        @foreach ($categories as $category)
+                            @php($cover = $category->imageUrl() ?? $category->items->first(fn ($item) => $item->imageUrl())?->imageUrl())
+                            <li class="qm-pick__item" data-qm-item style="--i: {{ $loop->index % 8 }}">
+                                <a class="qm-place__link qm-pick__link" href="#cat-{{ $category->id }}" data-qm-cat="{{ $category->id }}">
+                                    <span class="qm-media qm-pick__media {{ $cover ? '' : 'is-plain' }}">
+                                        @if ($cover)
+                                            <img src="{{ $cover }}" alt="" loading="{{ $loop->index < 4 ? 'eager' : 'lazy' }}" decoding="async">
+                                        @else
+                                            <span class="qm-media__empty qm-pick__empty"><x-site.mark /></span>
+                                        @endif
+                                        <span class="qm-place__mood">{{ $category->items->count() }} {{ str('item')->plural($category->items->count()) }}</span>
+                                    </span>
+                                    <span class="qm-place__body qm-pick__body">
+                                        <span class="qm-place__name qm-pick__name">{{ $category->name }}</span>
+                                        @if ($category->description)<span class="qm-place__full qm-pick__text">{{ $category->description }}</span>@endif
+                                        <span class="qm-place__cta">
+                                            View items
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                        </span>
+                                    </span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            </section>
 
             {{-- Highlights --}}
             @if ($featured->isNotEmpty())
@@ -203,7 +236,7 @@
                 <div class="qm-empty" data-qm-noresults hidden>
                     <svg class="qm-empty__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                     <h2>No dishes match “<span data-qm-term></span>”</h2>
-                    <p>Try another name, or browse the categories above.</p>
+                    <p>Try another name, or browse the categories.</p>
                     <button type="button" class="qm-button" data-qm-clear>Clear search</button>
                 </div>
             </div>

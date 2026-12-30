@@ -156,6 +156,57 @@ svg { flex: none; }
 .qm-media__empty .mark { width: 22%; max-width: 64px; height: auto; }
 @keyframes qm-shimmer { to { background-position: -120% 0; } }
 
+/* ---------- Choose a category (branch menu) ----------
+   The same cards as the locations, two to a row on phones. Categories without a photo get a
+   KOBA-green tile with the leaf mark. Behaviour: initFilters() in resources/js/qr-menu.js */
+.qm-pick { padding-top: clamp(28px, 6vw, 56px); }
+.qm-pick[hidden] { display: none; }
+.qm-pick__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.qm-pick__list[hidden] { display: none; }
+@media (min-width: 640px) { .qm-pick__list { gap: 18px; } }
+@media (min-width: 900px) { .qm-pick__list { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px; } }
+.qm-pick__item { min-width: 0; }
+.qm-pick__media { aspect-ratio: 1; }
+@media (min-width: 640px) { .qm-pick__media { aspect-ratio: 4 / 3; } }
+.qm-pick__media.is-plain { background: radial-gradient(120% 90% at 100% 0%, rgba(230, 190, 126, 0.22), transparent 60%), linear-gradient(160deg, var(--g-800), var(--g-950)); }
+.qm-pick__media.is-plain::before { display: none; }
+.qm-pick__empty { background: none; color: rgba(230, 190, 126, 0.55); }
+.qm-pick__empty .mark { width: 30%; max-width: 72px; }
+.qm-pick__media .qm-place__mood { left: 10px; bottom: 10px; padding: 5px 9px; font-size: 0.625rem; }
+.qm-pick__link .qm-pick__body { gap: 4px; padding: 12px 14px 14px; }
+.qm-pick__link .qm-pick__name { font-size: clamp(0.95rem, 4.1vw, 1.0625rem); line-height: 1.2; overflow-wrap: break-word; hyphens: auto; }
+.qm-pick__text { display: none; }
+.qm-pick__body .qm-place__cta { padding-top: 10px; font-size: 0.875rem; }
+.qm-pick__body .qm-place__cta svg { width: 18px; height: 18px; }
+@media (min-width: 640px) {
+    .qm-pick__link .qm-pick__body { gap: 6px; padding: 16px 18px 18px; }
+    .qm-pick__link .qm-pick__name { font-size: 1.25rem; }
+    .qm-pick__text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.45; }
+    .qm-pick__media .qm-place__mood { left: 12px; bottom: 12px; padding: 6px 11px; font-size: 0.6875rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .js .qm-pick__item { opacity: 0; transform: translateY(16px); transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out); transition-delay: calc(var(--i, 0) * 50ms); }
+    .js .qm-pick__item.is-in { opacity: 1; transform: none; }
+}
+
+/* Inside a category: a sticky bar back to the categories. */
+.qm-bar[hidden] { display: none; }
+.qm-bar__inner { flex-direction: row; align-items: center; gap: 14px; }
+.qm-back { display: inline-flex; flex: none; align-items: center; gap: 8px; height: 42px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; background: var(--g-900); color: var(--cream); font: 600 0.875rem/1 var(--f-body); cursor: pointer; transition: background-color 0.25s var(--ease), transform 0.2s var(--ease); }
+.qm-back svg { width: 18px; height: 18px; fill: none; stroke: var(--sand); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--ease-out); }
+.qm-back:hover { background: var(--g-800); }
+.qm-back:hover svg { transform: translateX(-3px); }
+.qm-back:active { transform: scale(0.97); }
+.qm-bar__title { display: flex; align-items: baseline; gap: 8px; min-width: 0; margin: 0; font: 800 1.0625rem/1.2 var(--f-display); color: var(--ink); }
+.qm-bar__title > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qm-bar__count { flex: none; font: 600 0.75rem/1 var(--f-body); color: var(--ink-faint); }
+@media (max-width: 420px) { .qm-back span { display: none; } .qm-back { padding: 0 12px; } }
+
+/* Until the script has chosen what to show, keep the full list out of sight (no flash). */
+.js .qm-main:not(.is-ready) .qm-section { display: none; }
+/* A category on its own: its heading sits just under the bar. */
+.qm-pick[hidden] ~ .qm-wrap .qm-section { padding-top: clamp(20px, 4vw, 36px); }
+
 /* ---------- Menu sections and cards ---------- */
 .qm-section { padding-top: clamp(32px, 6vw, 64px); }
 .qm-section[hidden] { display: none; }

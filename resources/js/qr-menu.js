@@ -49,12 +49,21 @@ function initStickyBar() {
     new IntersectionObserver(([entry]) => bar.classList.toggle('is-stuck', !entry.isIntersecting)).observe(sentinel);
 }
 
-/* ---------- Categories and search --------------------------------------- */
+/* ---------- Categories and search ---------------------------------------
+ * The branch menu opens on a grid of category cards (the same cards as the
+ * locations). A card shows that category's dishes, with a sticky bar back to
+ * the grid; the phone's back button does the same (each category is a history
+ * entry, #cat-3). Searching looks through every dish. Without JavaScript the
+ * cards are plain links to the sections below, which all stay visible.
+ */
 function initFilters() {
-    const bar = $('[data-qm-bar]');
-    if (!bar) return;
+    const main = $('[data-qm-main]');
+    const pick = $('[data-qm-pick]');
+    if (!main || !pick) return;
 
-    const chips = $$('[data-qm-cat]', bar);
+    const bar = $('[data-qm-bar]');
+    const cards = $$('[data-qm-cat]', pick);
+    const grid = $('[data-qm-picks]', pick);
     const sections = $$('[data-qm-section]');
     const featured = $('[data-qm-featured]');
     const input = $('[data-qm-search]');
@@ -62,111 +71,114 @@ function initFilters() {
     const noResults = $('[data-qm-noresults]');
     const term = $('[data-qm-term]');
     const status = $('[data-qm-status]');
-    const main = $('#menu');
+    const current = $('[data-qm-current]');
+    const currentCount = $('[data-qm-current-count]');
+    const back = $('[data-qm-back]');
 
-    let category = 'all';
+    const nameOf = (id) => $(`#cat-${id}-title`)?.textContent.trim() ?? '';
+    let category = null; // null: the grid of categories
     let query = '';
+    let pushed = false; // did we add the history entry we're on?
 
     const render = () => {
+        const searching = !!query;
+        const inCategory = !searching && category !== null;
         let shown = 0;
 
         sections.forEach((section) => {
-            const inCategory = category === 'all' || section.dataset.qmSection === category;
+            const mine = section.dataset.qmSection === category;
             let matches = 0;
             $$('[data-qm-item]', section).forEach((card) => {
-                const match = inCategory && (!query || card.dataset.qmText.includes(query));
+                const match = searching ? card.dataset.qmText.includes(query) : inCategory && mine;
                 card.hidden = !match;
                 if (match) {
                     matches++;
-                    // After filtering, show results at once rather than waiting to scroll into view.
-                    if (query || category !== 'all') card.classList.add('is-in');
+                    card.classList.add('is-in'); // show results at once, not on scroll
                 }
             });
             section.hidden = matches === 0;
             shown += matches;
         });
 
-        if (featured) featured.hidden = category !== 'all' || !!query;
-        noResults.hidden = shown > 0;
+        pick.hidden = inCategory;
+        grid.hidden = searching;
+        if (featured) featured.hidden = searching || inCategory;
+        if (bar) bar.hidden = !inCategory;
+        noResults.hidden = !searching || shown > 0;
         if (term) term.textContent = input.value.trim();
-        clears.forEach((button) => { button.hidden = !query; });
+        clears.forEach((button) => { button.hidden = !searching; });
 
-        chips.forEach((chip) => {
-            const active = chip.dataset.qmCat === category;
-            chip.classList.toggle('is-active', active);
-            if (active) chip.setAttribute('aria-current', 'true');
-            else chip.removeAttribute('aria-current');
-        });
-
-        const label = category === 'all' ? 'the whole menu' : chips.find((chip) => chip.dataset.qmCat === category)?.textContent.trim();
-        status.textContent = query ? `${shown} ${shown === 1 ? 'dish' : 'dishes'} found` : `Showing ${label}`;
-    };
-
-    // Bring the top of the menu just under the sticky bar.
-    const toMenuTop = () => {
-        const top = main.getBoundingClientRect().top + window.scrollY - bar.offsetHeight + 1;
-        if (window.scrollY > top || category !== 'all') {
-            window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
+        if (inCategory) {
+            current.textContent = nameOf(category);
+            currentCount.textContent = `${shown} ${shown === 1 ? 'item' : 'items'}`;
         }
+        status.textContent = searching
+            ? `${shown} ${shown === 1 ? 'dish' : 'dishes'} found`
+            : inCategory ? `Showing ${nameOf(category)}` : 'Choose a category';
     };
 
-    const centreChip = (chip) => {
-        const list = chip.closest('[data-qm-cats]');
-        const left = chip.offsetLeft - (list.clientWidth - chip.offsetWidth) / 2;
-        list.scrollTo({ left, behavior: reduceMotion ? 'auto' : 'smooth' });
+    // The top of the menu, just under the sticky bar when it shows.
+    const toTop = () => {
+        const under = bar && !bar.hidden ? bar.offsetHeight : 0;
+        const top = main.getBoundingClientRect().top + window.scrollY - under - 1;
+        if (window.scrollY > top || category !== null) window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
     };
 
-    const select = (value, { scroll = true } = {}) => {
+    // Open a category (or the grid, with null).
+    const show = (value, { history: record = 'push' } = {}) => {
         category = value;
-        if (query) {
-            query = '';
-            input.value = '';
-        }
+        if (query) { query = ''; input.value = ''; }
         render();
-        const chip = chips.find((item) => item.dataset.qmCat === value);
-        if (chip) centreChip(chip);
-        history.replaceState(null, '', value === 'all' ? location.pathname + location.search : `#cat-${value}`);
-        if (scroll) toMenuTop();
+        const url = value === null ? location.pathname + location.search : `#cat-${value}`;
+        if (record === 'push' && value !== null) { history.pushState({ qmCat: value }, '', url); pushed = true; }
+        else if (record === 'replace') history.replaceState(value === null ? null : { qmCat: value }, '', url);
+        toTop();
+        if (value !== null) back?.focus({ preventScroll: true });
     };
 
-    chips.forEach((chip) => chip.addEventListener('click', (event) => {
+    cards.forEach((card) => card.addEventListener('click', (event) => {
         event.preventDefault();
-        select(chip.dataset.qmCat);
+        show(card.dataset.qmCat);
     }));
+
+    // Back to the categories: undo our own history entry, so the phone's back button stays in step.
+    back?.addEventListener('click', () => {
+        if (pushed && history.state?.qmCat === category) history.back();
+        else show(null, { history: 'replace' });
+    });
+    window.addEventListener('popstate', () => {
+        const id = location.hash.match(/^#cat-(\d+)$/)?.[1] ?? null;
+        pushed = false;
+        category = id && sections.some((s) => s.dataset.qmSection === id) ? id : null;
+        if (query) { query = ''; input.value = ''; }
+        render();
+        toTop();
+    });
 
     let typing;
     input.addEventListener('input', () => {
         clearTimeout(typing);
         typing = setTimeout(() => {
             query = normalise(input.value);
-            if (query) category = 'all';
+            if (query) category = null;
             render();
         }, 120);
     });
-    input.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && input.value) {
-            input.value = '';
-            query = '';
-            render();
-        }
-    });
-    input.addEventListener('search', () => { if (!input.value) { query = ''; render(); } });
-
-    clears.forEach((button) => button.addEventListener('click', () => {
-        input.value = '';
-        query = '';
-        render();
-        input.focus();
-    }));
+    const clear = () => { input.value = ''; query = ''; render(); };
+    input.addEventListener('keydown', (event) => { if (event.key === 'Escape' && input.value) clear(); });
+    input.addEventListener('search', () => { if (!input.value) clear(); });
+    clears.forEach((button) => button.addEventListener('click', () => { clear(); input.focus(); }));
 
     // Opened with a category in the address (#cat-3): start there.
     const fromHash = location.hash.match(/^#cat-(\d+)$/)?.[1];
-    if (fromHash && chips.some((chip) => chip.dataset.qmCat === fromHash)) {
-        select(fromHash, { scroll: false });
-        requestAnimationFrame(() => toMenuTop());
+    if (fromHash && sections.some((s) => s.dataset.qmSection === fromHash)) {
+        category = fromHash;
+        render();
+        requestAnimationFrame(toTop);
     } else {
         render();
     }
+    main.classList.add('is-ready');
 }
 
 /* ---------- Choose a location: search by name or area ------------------- */
@@ -379,11 +391,21 @@ function initDialog() {
         marks.hidden = !marks.childElementCount;
         empty.hidden = !!item.image;
         if (item.image) {
+            // Reuse the card's photo when it has already loaded; if the photo can't be
+            // loaded at all, show the KOBA mark rather than an empty frame.
+            const shown = trigger?.querySelector('.qm-media img');
+            const src = shown?.complete && shown.naturalWidth ? (shown.currentSrc || shown.src) : item.image;
             media.classList.remove('is-loaded');
             image.hidden = false;
             image.alt = item.name;
             image.onload = () => media.classList.add('is-loaded');
-            image.src = item.image;
+            image.onerror = () => {
+                image.hidden = true;
+                empty.hidden = false;
+                media.classList.add('is-loaded');
+            };
+            if (image.getAttribute('src') !== src) image.src = src;
+            else if (image.complete && !image.naturalWidth) image.onerror(); // same photo, already failed
             if (image.complete && image.naturalWidth) media.classList.add('is-loaded');
         } else {
             image.hidden = true;
